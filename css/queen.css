@@ -103,3 +103,22 @@ body {
   font-size: 0.9rem;
   color: #888;
 }
+[hidden] { display: none !important; }
+
+/* ===== Phase 1: Daily Puzzle page ===== */
+.lead { margin-top: .5rem; color: #eee; }
+.puzzle-box { text-align: center; margin-bottom: 2rem; }
+.puzzle-box iframe { border-radius: 10px; }
+.launch { font-weight: 700; color: var(--accent); background: var(--accent-20); padding: .5rem 1rem; border-radius: 6px; display: inline-block; margin-bottom: 1rem; }
+.small { font-size: .9rem; color: #ccc; }
+.small a, .footer a { color: var(--accent); }
+.warn { color: #ffcf8a; }
+.signup { background: rgba(0,0,0,.55); border: 1px solid var(--accent-35); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+.signup h2 { color: var(--accent); margin-bottom: 1rem; }
+.signup form { display: grid; gap: .75rem; }
+.signup input[type=text], .signup input[type=email] { padding: .7rem .9rem; border-radius: 8px; border: 1px solid var(--accent-35); background: #111; color: #fff; font-size: 1rem; }
+.signup .check { display: flex; gap: .5rem; align-items: flex-start; font-size: .9rem; }
+.signup .check input { margin-top: .3rem; }
+.signup button { padding: .8rem; border: 0; border-radius: 999px; background: var(--accent); color: #000; font-weight: 800; font-size: 1rem; cursor: pointer; }
+
+html { background-color: #000; }

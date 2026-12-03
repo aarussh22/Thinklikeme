@@ -191,3 +191,12 @@ footer {
     width: 90%;
   }
 }
+[hidden] { display: none !important; }
+
+/* ===== Phase 1: Who I teach ===== */
+.teach-box { margin: 36px auto 0; text-align: left; max-width: 560px; background: rgba(0,0,0,.55); border: 1px solid var(--accent-40); border-radius: 14px; padding: 22px 26px; }
+.teach-box h2 { color: var(--accent); font-size: 1.3rem; margin: 10px 0 8px; }
+.teach-box ul { margin: 0 0 8px; padding-left: 20px; line-height: 1.7; }
+.teach-btn { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: #000; font-weight: 800; text-decoration: none; }
+
+html { background-color: #000; }

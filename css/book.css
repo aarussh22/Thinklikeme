@@ -11,7 +11,7 @@
 html, body { height: 100%; }
 body {
   margin: 0;
-  background: var(--bg) url('images/videos/book.jpg') no-repeat center center fixed;
+  background: var(--bg) url('../images/videos/book.jpg') no-repeat center center fixed;
   color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
   line-height: 1.35;
@@ -148,3 +148,14 @@ body {
   .booking-media { order: 2; }
   .booking-form { order: 1; }
 }
+
+/* ===== Phase 1 additions ===== */
+.booking-form small, .form-msg { display:block; font-size:.85rem; color:#ddd; margin-top:4px; }
+.booking-form .check { display:flex; gap:8px; align-items:flex-start; font-size:.9rem; }
+.booking-form .check input { width:auto; margin-top:3px; }
+.form-msg.warn { color:#ffcf8a; }
+.foot a { color: var(--accent); }
+
+[hidden] { display: none !important; }
+
+html { background-color: #000; }

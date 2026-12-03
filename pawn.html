@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Book a Session – Think Like Me</title>
+  <meta name="description" content="Online chess lessons for beginners and kids in Canada, the USA and India. Book a 30-minute trial lesson." />
   <link rel="stylesheet" href="css/pawn.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <script src="js/config.js"></script>
 </head>
 <body>
   <div class="overlay"></div>
@@ -13,48 +15,110 @@
   <main class="wrap">
     <header class="hero">
       <h1>Book a Session</h1>
-      <p>Sharpen your game with focused, 1:1 coaching tailored to your goals.</p>
+      <p>Online 1:1 and small-group lessons for beginners up to 1200 and kids aged 7–14.</p>
+      <p class="sub">Lessons on Lichess + Zoom · Evenings and weekends (Eastern time) · India-friendly morning and evening slots</p>
+
+      <div class="currency" role="group" aria-label="Show prices in">
+        <button type="button" data-cur="CAD" class="active">CAD</button>
+        <button type="button" data-cur="USD">USD</button>
+        <button type="button" data-cur="INR">INR</button>
+      </div>
     </header>
 
     <section class="plans">
       <article class="plan">
         <i class="fas fa-chess-pawn"></i>
-        <h3>Starter</h3>
-        <p>1 session • 60 minutes</p>
+        <h3>Trial</h3>
+        <p class="price" data-price="trial">$15</p>
+        <p>1 session • 30 minutes</p>
         <ul>
-          <li>Opening review</li>
-          <li>5 key tactical patterns</li>
-          <li>Homework set</li>
+          <li>Level check</li>
+          <li>Your 3 biggest weaknesses</li>
+          <li>A personal study plan</li>
         </ul>
-        <a class="btn" href="book.html">Book Now</a>
+        <a class="btn" data-book="trial" href="book.html?plan=Trial">Book Trial</a>
       </article>
 
       <article class="plan">
+        <i class="fas fa-chess-knight"></i>
+        <h3>Single Lesson</h3>
+        <p class="price" data-price="lesson">$40</p>
+        <p>1 session • 60 minutes</p>
+        <ul>
+          <li>Tactics or endgame focus</li>
+          <li>Review of one of your games</li>
+          <li>Homework puzzles</li>
+        </ul>
+        <a class="btn" data-book="lesson" href="book.html?plan=Single">Book Now</a>
+      </article>
+
+      <article class="plan featured">
+        <span class="tag">Best value</span>
         <i class="fas fa-chess-rook"></i>
-        <h3>Growth</h3>
+        <h3>Growth Pack</h3>
+        <p class="price" data-price="growth">$145</p>
         <p>4 sessions • 60 minutes each</p>
         <ul>
           <li>Opening repertoire build</li>
           <li>Calculation training</li>
-          <li>Game analysis</li>
+          <li>Analysis of your games</li>
         </ul>
-        <a class="btn" href="book.html">Book Now</a>
+        <a class="btn" data-book="growth" href="book.html?plan=Growth">Book Now</a>
       </article>
 
       <article class="plan">
-        <i class="fas fa-chess-queen"></i>
-        <h3>Elite</h3>
-        <p>8 sessions • 90 minutes each</p>
+        <i class="fas fa-users"></i>
+        <h3>Kids Group Class</h3>
+        <p class="price" data-price="group">$60 / month</p>
+        <p>4 classes a month • 4–6 kids</p>
         <ul>
-          <li>Custom prep vs. opponents</li>
-          <li>Endgame fundamentals</li>
-          <li>Full improvement roadmap</li>
+          <li>Grouped by level</li>
+          <li>Fun puzzles and mini-games</li>
+          <li>Parent progress note each month</li>
         </ul>
-        <a class="btn" href="book.html">Book Now</a>
+        <a class="btn" data-book="group" href="book.html?plan=Group">Join a Group</a>
       </article>
     </section>
+
+    <p class="note">Payment is taken when you book. Lessons for students under 18 need a parent's email, and a parent should be nearby during the lesson.</p>
   </main>
 
-  <footer class="foot">© 2025 Think Like Me</footer>
+  <footer class="foot">© 2026 Think Like Me · <a href="index.html">Home</a> · <a href="privacy.html">Privacy</a></footer>
+
+  <script>
+    (function () {
+      const cfg = window.TLM_CONFIG || {};
+      const buttons = document.querySelectorAll('.currency button');
+
+      function guessCurrency() {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (tz.startsWith('Asia/Kolkata') || tz.startsWith('Asia/Calcutta')) return 'INR';
+        if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal)/.test(tz)) return 'CAD';
+        if (tz.startsWith('America/')) return 'USD';
+        return 'USD';
+      }
+
+      function show(cur) {
+        const p = (cfg.prices || {})[cur];
+        if (!p) return;
+        document.querySelectorAll('[data-price]').forEach(el => {
+          el.textContent = p[el.dataset.price] || el.textContent;
+        });
+        buttons.forEach(b => b.classList.toggle('active', b.dataset.cur === cur));
+        try { localStorage.setItem('tlm-cur', cur); } catch (e) {}
+      }
+
+      buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.cur)));
+      let saved = null;
+      try { saved = localStorage.getItem('tlm-cur'); } catch (e) {}
+      show(saved || guessCurrency());
+
+      // Use Calendly links when they are set in js/config.js
+      document.querySelectorAll('[data-book]').forEach(a => {
+        const link = (cfg.calendly || {})[a.dataset.book];
+        if (link) { a.href = link; a.target = '_blank'; a.rel = 'noopener'; }
+      });
+    })();
+  </script>
 </body>
 </html>

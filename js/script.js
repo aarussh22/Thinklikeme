@@ -87,6 +87,8 @@ async function fetchChessNews() {
   // Show loading with timestamp (local to the browser)
   const now = new Date();
   container.innerHTML = `<p>Loading latest news… <small>${now.toLocaleString()}</small></p>`;
+  // If feeds are slow, hide the section after 6 seconds rather than leave it loading.
+  const loadTimer = setTimeout(() => { if (section && !container.querySelector('.news-card')) section.hidden = true; }, 6000);
 
   let articles = [];
   try {
@@ -101,9 +103,14 @@ async function fetchChessNews() {
   articles = articles.filter(a => a.pubDate && a.pubDate >= cutoff);
 
   if (!articles.length) {
-    container.innerHTML = `<p>No recent news (last 48 hours). <small>Checked ${new Date().toLocaleString()}</small></p>`;
+    // Nothing loaded (feeds down or no recent news): hide the whole section
+    // instead of showing an empty "Loading…" box.
+    if (section) section.hidden = true;
     return;
   }
+
+  clearTimeout(loadTimer);
+  section.hidden = false;
 
   // Prefer latest news
   articles.sort((a, b) => b.pubDate - a.pubDate);

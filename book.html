@@ -38,45 +38,93 @@
         <img src="images/videos/51ace954-890d-4b14-875e-003417c8d308.png" alt="Think Like Me King Piece" />
       </div>
 
-      <!-- Right: simplified email form -->
-      <form class="booking-form"
-            action="mailto:aarush@gmail.com"
-            method="POST"
-            enctype="text/plain">
+      <!-- Right: booking form (sends to the email set in js/config.js) -->
+      <form class="booking-form" id="booking-form" method="POST">
+        <input type="hidden" name="_subject" value="New lesson request – Think Like Me">
+        <input type="hidden" name="_template" value="table">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
         <label>
-          Full Name
-          <input type="text" name="Name" placeholder="Your name" required>
+          Student's name
+          <input type="text" name="Student name" placeholder="Student's name" required>
         </label>
 
         <label>
-          Email Address
-          <input type="email" name="Email" placeholder="you@example.com" required>
+          Email (a parent's email if the student is under 18)
+          <input type="email" name="email" placeholder="you@example.com" required>
         </label>
 
         <label>
-          Select Pack
-          <select name="Pack" required>
-            <option value="" disabled selected>Select a pack</option>
-            <option value="Starter">Starter</option>
-            <option value="Growth">Growth</option>
-            <option value="Elite">Elite</option>
-            <option value="Trial">Trial</option>
+          Country
+          <select name="Country" required>
+            <option value="" disabled selected>Select your country</option>
+            <option>Canada</option>
+            <option>USA</option>
+            <option>India</option>
+            <option>Other</option>
           </select>
         </label>
 
         <label>
-          Preferred Dates
-          <textarea name="Preferred Dates" rows="3" placeholder="Which dates work best for you?"></textarea>
+          Student's age
+          <select name="Age" required>
+            <option value="" disabled selected>Select age</option>
+            <option>Under 10</option>
+            <option>10–13</option>
+            <option>14–17</option>
+            <option>18+</option>
+          </select>
         </label>
 
-        <button class="btn" type="submit">Book Now</button>
+        <label>
+          Select pack
+          <select name="Pack" id="pack" required>
+            <option value="" disabled selected>Select a pack</option>
+            <option value="Trial">Trial – 30 minutes</option>
+            <option value="Single">Single lesson – 60 minutes</option>
+            <option value="Growth">Growth pack – 4 lessons</option>
+            <option value="Group">Kids group class</option>
+          </select>
+        </label>
+
+        <label>
+          Preferred days and times (include your time zone)
+          <textarea name="Preferred times" rows="3" placeholder="e.g. Saturdays 10am–1pm Eastern"></textarea>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="Weekly email" value="Yes">
+          <span>Also send me the free weekly puzzle email and coaching offers. I can unsubscribe anytime.</span>
+        </label>
+
+        <button class="btn" type="submit">Request a lesson</button>
+        <p class="form-msg">I reply within 24 hours with available times and a payment link.</p>
+        <p class="form-msg warn" id="form-off" hidden>Booking is being set up. Please check back soon.</p>
       </form>
+      <script src="js/config.js"></script>
+      <script>
+        (function () {
+          const cfg = window.TLM_CONFIG || {};
+          const form = document.getElementById('booking-form');
+          const plan = new URLSearchParams(location.search).get('plan');
+          if (plan) { const sel = document.getElementById('pack'); if ([...sel.options].some(o => o.value === plan)) sel.value = plan; }
+          if (cfg.contactEmail) {
+            form.action = 'https://formsubmit.co/' + cfg.contactEmail.trim();
+            const next = document.createElement('input');
+            next.type = 'hidden'; next.name = '_next';
+            next.value = new URL('thanks.html', location.href).href;
+            form.appendChild(next);
+          } else {
+            document.getElementById('form-off').hidden = false;
+            form.addEventListener('submit', e => e.preventDefault());
+          }
+        })();
+      </script>
     </section>
   </main>
 
   <footer class="foot">
-    © 2025 Think Like Me
+    © 2026 Think Like Me · <a href="index.html">Home</a> · <a href="privacy.html">Privacy</a>
   </footer>
 
 </body>
