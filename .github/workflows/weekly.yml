@@ -1,0 +1,115 @@
+name: Weekly puzzles and Shorts
+
+# Every Sunday: pick Monday–Sunday's Daily Challenge puzzles, upload them to
+# Supabase, render one YouTube Short per day, and save them as a DRAFT GitHub
+# Release for review. Drafts are private (only you can see them), so the
+# videos never give away answers before each day's challenge closes. Run it by hand (Actions → Run workflow) the first time:
+# a manual run starts from today and covers 8 days.
+
+on:
+  schedule:
+    - cron: "17 15 * * 0"   # Sundays ~10 AM Toronto (11 AM in summer)
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day (YYYY-MM-DD). Leave empty for today."
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: weekly-puzzles
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libcairo2
+          pip install -q chess cairosvg pillow zstandard
+
+      - name: Work out dates
+        id: dates
+        run: |
+          echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "start=$(TZ=America/Toronto date -d tomorrow +%F)" >> "$GITHUB_OUTPUT"
+            echo "days=7" >> "$GITHUB_OUTPUT"
+          else
+            echo "start=${{ github.event.inputs.start || '' }}" >> "$GITHUB_OUTPUT"
+            echo "days=8" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache the Lichess puzzle database (refreshed monthly)
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: lichess_db_puzzle.csv.zst
+          key: lichess-puzzles-${{ steps.dates.outputs.month }}
+
+      - name: Download the Lichess puzzle database
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: curl -sSfL -o lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
+
+      - name: Pick puzzles and upload to Supabase
+        run: |
+          START="${{ steps.dates.outputs.start }}"
+          python tools/build_week.py --csv lichess_db_puzzle.csv.zst --out shorts/plan.json \
+            --days ${{ steps.dates.outputs.days }} ${START:+--start "$START"}
+
+      - name: Render the YouTube Shorts
+        run: python tools/make_short.py --plan shorts/plan.json --out shorts/out
+
+      - name: Save the Shorts as a private draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="shorts-$(TZ=America/Toronto date +%Y-%m-%d-%H%M)"
+          {
+            echo "## Shorts ready for review"
+            echo
+            echo "Post each video on its day at **8:00 PM Eastern** (schedule them in YouTube Studio)."
+            echo "Each \`_post.txt\` has the title, description and hashtags to paste."
+            echo
+            for f in shorts/out/*_short.mp4; do
+              d=$(basename "$f" _short.mp4)
+              echo "- **$d** — $(sed -n '/^TITLE:/{n;p}' "shorts/out/${d}_post.txt")"
+            done
+          } > shorts/notes.md
+          URL=$(gh release create "$TAG" shorts/out/* --draft --title "YouTube Shorts — $TAG" --notes-file shorts/notes.md)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Keep scheduled runs alive (GitHub pauses them after 60 quiet days)
+        run: |
+          mkdir -p shorts
+          TZ=America/Toronto date "+Last weekly run: %F %H:%M %Z" > shorts/last_run.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts/last_run.txt
+          git commit -m "Weekly puzzles: $(date +%F)" || true
+          git push || true
+
+      - name: Email Aarush
+        run: |
+          {
+            echo "This week's YouTube Shorts are ready for review (private draft — sign in to GitHub to see it):"
+            echo "${{ steps.release.outputs.url }}"
+            echo
+            cat shorts/notes.md
+          } | python tools/notify.py "Your Think Like Me Shorts are ready to review"

@@ -17,6 +17,12 @@ window.TLM_CONFIG = {
     group: ""
   },
 
+  // Daily Challenge database (Supabase → Project Settings → API).
+  // Both values are safe to publish: the database only lets visitors
+  // call the challenge functions, never read the answers or emails.
+  supabaseUrl: "",
+  supabaseAnonKey: "",
+
   // Prices shown on the "Book a Session" page.
   prices: {
     CAD: { trial: "$15", lesson: "$40", growth: "$145", group: "$60 / month" },

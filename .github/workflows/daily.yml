@@ -1,0 +1,28 @@
+name: Daily winner email
+
+# Runs just after the challenge closes (8 PM Toronto) and emails Aarush the
+# winner, the player count, and a warning if tomorrow's puzzles are missing.
+# GitHub may start scheduled runs a few minutes late; that's fine here.
+
+on:
+  schedule:
+    - cron: "23 1 * * *"   # 8:23 PM Toronto in winter, 9:23 PM in summer
+  workflow_dispatch:
+
+jobs:
+  winner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find and email the winner
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+        run: python tools/daily_winner.py
