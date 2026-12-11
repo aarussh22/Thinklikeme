@@ -6,8 +6,9 @@ After this, everything runs by itself:
 | --- | --- | --- |
 | Every day 12:00 AM – 8:00 PM Eastern | 10 new puzzles on `challenge.html` with a live leaderboard | Automatic |
 | Every day ~8:20 PM Eastern | Email to you with the winner, player count, and any problems | Automatic |
-| Every Sunday morning | Next week's puzzles are picked, 7 Shorts are made, and you get an email | Automatic |
-| Once a week, 15 minutes | Watch the Shorts, then schedule them in YouTube Studio for 8 PM each day | **You** |
+| Every day ~7 PM Eastern | Email with today's Short attached + YouTube title/description + Instagram caption | Automatic |
+| Every day at 8 PM, 2 minutes | Post the Short on YouTube and Instagram from your phone | **You** |
+| Every Sunday morning | Next week's puzzles are picked, plus a private preview of the week's Shorts | Automatic |
 | When someone wins | Email the winner a 50%-off coupon | **You** |
 
 Everything uses free tiers: GitHub Pages, GitHub Actions (free for public repos), Supabase Free, Gmail, and FormSubmit.
@@ -64,14 +65,18 @@ In your repo: **Settings → Secrets and variables → Actions → New repositor
    - You get an email: "Your Think Like Me Shorts are ready to review".
 4. Optional: click **Daily winner email** → **Run workflow** to test the evening email.
 
-## 7. Every week: review and schedule the Shorts
+## 7. Every day: post the Short (2 minutes)
 
-1. Open the link in the Sunday email (it's a **private draft release**, so only you can see it).
-2. Download the `.mp4` files and `_post.txt` files. Watch each video.
-3. In **YouTube Studio** → *Create → Upload*: pick the video, paste the title and description from its `_post.txt`, and under *Visibility → Schedule* set **8:00 PM Eastern on the date in the file name**.
-4. Optional: add trending music or your voice in the YouTube app before posting.
+At about 7 PM Eastern you get an email: **"Today's Short (date): Mate in 3. Post at 8 PM"**.
 
-**Why 8 PM?** The challenge closes at 8 PM, so the solution never goes up while people can still play. That's also why the drafts stay private: don't publish the release or post a video early.
+1. On your phone, open the attached video → **Share → Save video**.
+2. **YouTube app** → **+** → **Short** → pick the video → paste the **title** and **description** from the email → post at 8 PM.
+3. **Instagram app** → **+** → **Reel** → pick the video → paste the **Instagram caption** → share.
+4. Optional: add a trending sound in each app at low volume. Pin the "pinned comment" from the email.
+
+**Why 8 PM?** The challenge closes at 8 PM, so the solution never goes up while people can still play.
+
+The Sunday email also links to a **private draft** with the whole week's Shorts, if you'd rather watch them ahead of time. Don't publish that draft: it would show the answers early.
 
 ## 8. When someone wins
 
@@ -79,6 +84,35 @@ The evening email gives the winner's name and email. Reply with a coupon:
 
 - Stripe → *Products → Coupons* → 50% off, *once*, then send the promotion code. If you use Calendly, a Calendly discount code works too.
 - Until the membership exists, a 50%-off trial or single lesson works just as well as the prize.
+
+## 9. Later: YouTube drafts made for you (optional, free)
+
+The robot can also upload each Short to YouTube Studio as **private**, with the title and description filled in, so you only check it and press **Public**. YouTube only allows this after Google approves your app (a free review). Until then, uploaded videos stay locked to private.
+
+1. **console.cloud.google.com** → new project `Think Like Me` → *APIs & Services* → enable **YouTube Data API v3**.
+2. *OAuth consent screen*: External, add your Gmail as a test user. *Credentials* → *Create OAuth client ID* → **Web application**, with redirect URI `https://developers.google.com/oauthplayground`.
+3. Go to **developers.google.com/oauthplayground** → gear icon → *Use your own OAuth credentials* → paste the client ID and secret → choose scope `https://www.googleapis.com/auth/youtube.upload` → *Authorize* → *Exchange authorization code for tokens* → copy the **refresh token**.
+4. Add GitHub secrets `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
+5. Apply for the **YouTube API compliance audit** (search "YouTube API Services audit form"). Use your Privacy page link.
+
+**Only add the three secrets after Google approves.** Once they're added, the 7 PM email includes a link to the private video in YouTube Studio.
+
+Instagram has no draft option for automated posting, so keep posting Reels from your phone.
+
+## 10. Your own website address (instead of aarussh22.github.io)
+
+**Free: `thinklikeme.github.io`**
+1. GitHub → **+** (top right) → **New organization** → *Free* → name it `thinklikeme`. If that's taken, try `thinklikemechess`.
+2. Your `Thinklikeme` repo → *Settings* → bottom → **Transfer** → to the `thinklikeme` organization.
+3. In the new place, *Settings* → rename the repo to **`thinklikeme.github.io`** (exactly the organization name + `.github.io`).
+4. *Settings → Pages* → Source: *Deploy from a branch* → `main` / root → Save. A few minutes later the site is at **https://thinklikeme.github.io**.
+5. Re-add the secrets from step 5 if they didn't come along with the transfer.
+
+**Paid, most professional: `thinklikeme.ca` or `thinklikemechess.com`** (a small yearly fee)
+1. Buy the domain from any registrar (Cloudflare, Namecheap, Porkbun, GoDaddy…).
+2. Repo *Settings → Pages → Custom domain* → type the domain → Save. GitHub shows the DNS records to add at your registrar. Tick **Enforce HTTPS** once it's ready.
+
+**After either option**, tell the videos and descriptions the new address: repo *Settings → Secrets and variables → Actions → **Variables** tab → New variable* `SITE_URL` = `https://thinklikeme.github.io` (or your domain). No code changes are needed: all page links are relative.
 
 ---
 
@@ -90,6 +124,7 @@ The evening email gives the winner's name and email. Reply with a coupon:
 | "Today's puzzles are on their way" | Run **Weekly puzzles and Shorts** manually |
 | Email subject starts with **ACTION NEEDED** | Tomorrow's puzzles are missing: run the weekly workflow |
 | No emails arrive | Check the Gmail secrets; look in Spam |
+| No 7 PM email one day | GitHub sometimes runs scheduled jobs late. Actions → **Daily Short email** → Run workflow |
 | Supabase says the project is *paused* | Free projects pause after a week with no visits. Open the Supabase dashboard and click *Restore*. The daily email job normally keeps it awake. |
 
 ## Credits

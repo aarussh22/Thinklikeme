@@ -12,7 +12,7 @@ html { background: #000; }
 body {
   margin: 0; color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh;
   background: linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.72)),
-    url('/Thinklikeme/images/videos/king_image.png') center / cover fixed, #000;
+    url('../images/videos/king_image.png') center / cover fixed, #000;
 }
 [hidden] { display: none !important; }
 a { color: var(--accent); }

@@ -9,7 +9,7 @@ import sys
 from email.message import EmailMessage
 
 
-def send(subject, body):
+def send(subject, body, attachments=()):
     user = os.environ.get("GMAIL_USER", "").strip()
     pw = os.environ.get("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
     to = os.environ.get("NOTIFY_TO", "").strip() or user
@@ -22,6 +22,12 @@ def send(subject, body):
     msg["From"] = f"Think Like Me bot <{user}>"
     msg["To"] = to
     msg.set_content(body)
+    for path in attachments:
+        with open(path, "rb") as fh:
+            data = fh.read()
+        sub = "mp4" if path.endswith(".mp4") else "plain"
+        main = "video" if sub == "mp4" else "text"
+        msg.add_attachment(data, maintype=main, subtype=sub, filename=os.path.basename(path))
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
         s.login(user, pw)
         s.send_message(msg)

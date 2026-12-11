@@ -29,8 +29,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "assets", "fonts", "Montserrat.ttf")
-SITE = "aarussh22.github.io/Thinklikeme"
-CHALLENGE_URL = "https://aarussh22.github.io/Thinklikeme/challenge.html"
+from captions import SITE_SHORT as SITE, headline, post_text  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
 BOARD = 920
@@ -174,11 +173,8 @@ def make_audio(events, seconds, path):
 # ---------- video ----------
 
 def headline_for(p, player_white):
-    side = "White" if player_white else "Black"
-    for n in range(1, 6):
-        if f"mateIn{n}" in p["themes"].split():
-            return f"{side} to play", f"Mate in {n}"
-    return f"{side} to play", "Find the win"
+    side, big = headline(p)
+    return f"{side} to play", big
 
 
 class Short:
@@ -330,25 +326,6 @@ class Short:
         center_text(d, 1185, "link in bio", font(52, "SemiBold"), CREAM)
         center_text(d, 1290, SITE, font(40, "Medium"), GREY)
         return img
-
-
-def post_text(p, seconds):
-    _, big = headline_for(p, chess.Board(p["fen"]).turn == chess.BLACK)
-    title = f"{big}! Can you find it? ♟️ #shorts #chess"
-    desc = "\n".join([
-        f"{big} — puzzle rating {p['rating']}. Pause before the solution!",
-        "",
-        "Play 10 puzzles like this every day. Fastest perfect score wins 50% off coaching membership:",
-        CHALLENGE_URL,
-        "",
-        "Online chess lessons for beginners and kids (Canada, USA, India): https://aarussh22.github.io/Thinklikeme/pawn.html",
-        "",
-        f"Puzzle from the Lichess open database (#{p['puzzle_id']}).",
-        "",
-        "#chess #chesspuzzle #chessshorts #chesstactics #learnchess",
-    ])
-    return (f"POST ON: {p['day']} at 8:00 PM Eastern (after the challenge closes)\n"
-            f"LENGTH: {seconds:.0f} seconds\n\nTITLE:\n{title}\n\nDESCRIPTION:\n{desc}\n")
 
 
 def main():
