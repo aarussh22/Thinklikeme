@@ -23,10 +23,11 @@ window.TLM_CONFIG = {
   supabaseUrl: "",
   supabaseAnonKey: "",
 
-  // Prices shown on the "Book a Session" page.
+  // Prices shown on the "Book a Session" page. The trial price is shown
+  // crossed out, with "FREE" next to it.
   prices: {
-    CAD: { trial: "$15", lesson: "$40", growth: "$145", group: "$60 / month" },
-    USD: { trial: "$12", lesson: "$30", growth: "$110", group: "$45 / month" },
-    INR: { trial: "₹299", lesson: "₹700", growth: "₹2,500", group: "₹1,500 / month" }
+    CAD: { trial: "$15", lesson: "$25", growth: "$95", group: "$80 / month" },
+    USD: { trial: "$12", lesson: "$18", growth: "$70", group: "$60 / month" },
+    INR: { trial: "₹299", lesson: "₹500", growth: "₹1,800", group: "₹2,000 / month" }
   }
 };
