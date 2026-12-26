@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Think Like Me</title>
+  <title>Think Like Me – Online Chess Lessons</title>
+  <meta name="description" content="Online chess lessons for beginners and kids in Canada, the USA and India, plus a free daily chess puzzle." />
 
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -68,11 +69,11 @@
             <path id="path-queen" d="M80,80 m-60,0 a60,60 0 1,1 120,0 a60,60 0 1,1 -120,0"></path>
           </defs>
           <text class="orbit-text">
-            <textPath href="#path-queen" startOffset="0%">CHALLENGE • CHALLENGE • CHALLENGE • E •</textPath>
+            <textPath href="#path-queen" startOffset="0%">DAILY PUZZLE • DAILY PUZZLE • DAILY PUZZLE •</textPath>
           </text>
         </svg>
       </span>
-      <span class="label">Learn With Us</span>
+      <span class="label">Daily Puzzle</span>
     </a>
 
     <!-- KNIGHT -->
@@ -84,12 +85,11 @@
             <path id="path-knight" d="M80,80 m-60,0 a60,60 0 1,1 120,0 a60,60 0 1,1 -120,0"></path>
           </defs>
           <text class="orbit-text">
-            <textPath href="#path-knight" startOffset="0%">LEAP INTO ACTION • LEAP INTO ACTION • LEAP INTO ACTION •
-            </textPath>
+            <textPath href="#path-knight" startOffset="0%">WHAT I TEACH • WHAT I TEACH • WHAT I TEACH • TEACH •</textPath>
           </text>
         </svg>
       </span>
-      <span class="label">Test Skills</span>
+      <span class="label">What I Teach</span>
     </a>
 
     <!-- PAWN -->
@@ -117,32 +117,25 @@
     </div>
   </section>
 
-  <!-- Chess Battles Section -->
-  <section id="chess-battles">
-    <h2>Chess Battles</h2>
-    <p>Coming Soon</p>
+  <!-- Today's Puzzle (Lichess daily puzzle, free embed) -->
+  <section id="todays-puzzle">
+    <h2>Today's Puzzle</h2>
+    <p class="tp-sub">A new puzzle every day. Can you find the win?</p>
+    <iframe src="https://lichess.org/training/frame?theme=brown&amp;bg=dark" title="Lichess daily puzzle"
+      style="width: 400px; max-width: 100%; height: 444px;" allowtransparency="true" frameborder="0" loading="lazy"></iframe>
+    <div class="tp-cta">
+      <a class="tp-btn" href="pawn.html">Book a trial lesson</a>
+      <a class="tp-btn ghost" href="challenge.html">Play the 10-puzzle Daily Challenge</a>
+    </div>
   </section>
 
-  <!-- Feedback Slideshow Section -->
-  <section id="feedback-section">
-    <h2>What People Say</h2>
-    <form id="review-form" class="review-form">
-      <input type="text" id="review-name" placeholder="Your Name" required>
-      <input type="email" id="review-email" placeholder="Your Email" required>
-      <div class="star-rating">
-        <span data-star="5">&#9733;</span>
-        <span data-star="4">&#9733;</span>
-        <span data-star="3">&#9733;</span>
-        <span data-star="2">&#9733;</span>
-        <span data-star="1">&#9733;</span>
-      </div>
-      <textarea id="review-comment" placeholder="Your comments..." required></textarea>
-      <button type="submit" class="btn-submit">Post Review</button>
-    </form>
-    <div class="slideshow-container" id="review-slideshow"></div>
+  <!-- Reviews: hidden until you have real reviews from students.
+       To show them, add review cards here and remove the "hidden" attribute. -->
+  <section id="feedback-section" hidden>
+    <h2>What Students Say</h2>
   </section>
 
-  <footer>&copy; 2025 Think Like Me – Learn Chess the Smarter Way</footer>
+  <footer>&copy; 2026 Think Like Me – Learn Chess the Smarter Way · <a href="pawn.html">Lessons</a> · <a href="privacy.html">Privacy &amp; Rules</a></footer>
 </body>
 
 </html>

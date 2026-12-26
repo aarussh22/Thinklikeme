@@ -4,42 +4,44 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Puzzle Rush – Think Like Me</title>
+    <title>Daily Puzzle – Think Like Me</title>
+    <meta name="description" content="A free chess puzzle every day, and a 10-puzzle Daily Challenge with a leaderboard." />
     <link rel="stylesheet" href="css/queen.css" />
 </head>
 
 <body>
 
     <header class="header">
-        <h1>♛ Puzzle Rush</h1>
-        <p class="coming-soon">🚀 Coming Soon – Get Ready to Test Your Skills!</p>
+        <h1>♛ Daily Puzzle</h1>
+        <p class="lead">Warm up with the Lichess puzzle of the day, then take on the 10-puzzle challenge.</p>
     </header>
 
     <main class="container">
-        <!-- Rules Section -->
-        <section class="rules">
-            <h2>📜 Rules</h2>
-            <ul>
-                <li>Start with Level 1–3 puzzles.</li>
-                <li>Every 2 correct answers from the same level → move up a level.</li>
-                <li>Failing to solve 3 puzzles ends your rush.</li>
-                <li>Timer runs for each puzzle – be quick and accurate!</li>
-                <li>Final score based on number of correct puzzles and total time.</li>
-            </ul>
+        <section class="puzzle-box">
+            <iframe src="https://lichess.org/training/frame?theme=brown&amp;bg=dark" title="Lichess daily puzzle"
+                style="width: 400px; max-width: 100%; height: 444px;" allowtransparency="true" frameborder="0"
+                loading="lazy"></iframe>
         </section>
 
-        <!-- Leaderboard Placeholder -->
-        <section class="leaderboard">
-            <h2>🏆 Leaderboard</h2>
-            <div class="board-placeholder">
-                <p>Leaderboard will appear here once Puzzle Rush launches.</p>
-            </div>
+        <section class="rules">
+            <h2>🏆 The 10-Puzzle Daily Challenge</h2>
+            <p><a class="play-btn" href="challenge.html">Play today's challenge →</a></p>
+            <ul>
+                <li>10 new puzzles every day, from easy to hard.</li>
+                <li>Opens at 12:00 AM and closes at 8:00 PM Eastern.</li>
+                <li>Ranked by puzzles solved, then total time.</li>
+                <li>The fastest player to solve all 10 wins <strong>50% off</strong> their first month of membership.</li>
+                <li>The solution video goes up on YouTube at 8 PM, after the challenge closes.</li>
+            </ul>
+            <p class="small"><a href="privacy.html">Full rules &amp; privacy</a></p>
         </section>
+
     </main>
 
     <footer class="footer">
-        &copy; 2025 Think Like Me – All Rights Reserved
+        &copy; 2026 Think Like Me · <a href="index.html">Home</a> · <a href="pawn.html">Lessons</a> · <a href="privacy.html">Privacy</a>
     </footer>
+
 
 </body>
 

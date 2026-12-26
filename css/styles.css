@@ -891,3 +891,19 @@ footer {
   color: gold;
   margin: 5px 0;
 }
+
+/* =========================
+   Today's Puzzle (Phase 1)
+   ========================= */
+#todays-puzzle { text-align: center; padding: 50px 20px 60px; max-width: 900px; margin: 0 auto; }
+#todays-puzzle h2 { font-size: 3rem; margin-bottom: 8px; }
+#todays-puzzle .tp-sub { margin-bottom: 20px; opacity: .85; }
+#todays-puzzle iframe { border-radius: 10px; }
+.tp-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.tp-btn { display: inline-block; padding: 12px 20px; border-radius: 999px; font-weight: 800; text-decoration: none; background: var(--accent); color: #000; border: 2px solid var(--accent); }
+.tp-btn.ghost { background: transparent; color: var(--accent); }
+footer a { color: var(--accent); }
+
+[hidden] { display: none !important; }
+
+html { background-color: #000; }

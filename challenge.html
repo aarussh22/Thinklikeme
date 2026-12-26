@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Challenge – Think Like Me</title>
+  <meta name="description" content="10 chess puzzles every day. Solve all 10 fastest and win 50% off a Think Like Me membership." />
+  <link rel="stylesheet" href="css/challenge.css" />
+  <script src="js/config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="index.html">← Think Like Me</a>
+    <h1>♛ Daily Challenge</h1>
+    <p class="tag">10 puzzles. One try a day. Fastest perfect score wins 50% off membership.</p>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+
+      <!-- Status / messages -->
+      <div id="status" class="card status">Loading today's challenge…</div>
+
+      <!-- Start form -->
+      <form id="start" class="card" hidden>
+        <h2>Ready?</h2>
+        <p class="muted">The clock starts when you press Start and stops after puzzle 10. A wrong move ends that puzzle.</p>
+        <label>First name (shown on the leaderboard)
+          <input name="name" maxlength="30" autocomplete="given-name" required>
+        </label>
+        <label>Email (a parent's email if you're under 18)
+          <input name="email" type="email" maxlength="254" autocomplete="email" required>
+        </label>
+        <label class="check"><input name="age" type="checkbox" required>
+          <span>I'm 18 or older, or I'm a parent signing up my child.</span></label>
+        <label class="check"><input name="consent" type="checkbox">
+          <span>Send me the weekly puzzle email and coaching offers. I can unsubscribe anytime.</span></label>
+        <button type="submit" class="btn">Start the clock</button>
+        <p class="small"><a href="privacy.html">Rules &amp; privacy</a></p>
+      </form>
+
+      <!-- Game -->
+      <div id="game" hidden>
+        <div class="hud">
+          <span id="pnum">Puzzle 1 / 10</span>
+          <span id="dots" class="dots"></span>
+          <span id="clock" class="clock">0:00</span>
+        </div>
+        <div class="board-wrap">
+          <div id="board" class="board" aria-label="Chess board"></div>
+          <div id="promo" class="promo" hidden></div>
+        </div>
+        <p id="hint" class="hint">Your move.</p>
+      </div>
+
+      <!-- Done -->
+      <div id="done" class="card" hidden>
+        <h2 id="done-title">Finished!</h2>
+        <p id="done-line" class="big"></p>
+        <p id="done-rank" class="muted"></p>
+        <div class="row">
+          <button id="share" class="btn ghost" type="button">Copy my result</button>
+          <a class="btn" href="pawn.html">Book a trial lesson</a>
+        </div>
+        <p class="small">The solution video goes up on YouTube at 8 PM Eastern. A new challenge opens at midnight.</p>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h2>Today's leaderboard</h2>
+      <p id="lb-meta" class="muted"></p>
+      <ol id="lb" class="lb"></ol>
+      <p class="small">Ranked by puzzles solved, then total time. First names only.</p>
+    </aside>
+  </main>
+
+  <footer class="foot">© 2026 Think Like Me · <a href="index.html">Home</a> · <a href="pawn.html">Lessons</a> · <a href="privacy.html">Privacy &amp; Rules</a></footer>
+
+  <script type="module" src="js/challenge.js"></script>
+</body>
+</html>

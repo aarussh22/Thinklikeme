@@ -1,0 +1,132 @@
+# Think Like Me — one-time setup (about 30 minutes, $0)
+
+After this, everything runs by itself:
+
+| When | What happens | Who |
+| --- | --- | --- |
+| Every day 12:00 AM – 8:00 PM Eastern | 10 new puzzles on `challenge.html` with a live leaderboard | Automatic |
+| Every day ~8:20 PM Eastern | Email to you with the winner, player count, and any problems | Automatic |
+| Every day ~7 PM Eastern | Email with today's Short attached + YouTube title/description + Instagram caption | Automatic |
+| Every day at 8 PM, 2 minutes | Post the Short on YouTube and Instagram from your phone | **You** |
+| Every Sunday morning | Next week's puzzles are picked, plus a private preview of the week's Shorts | Automatic |
+| When someone wins | Email the winner a 50%-off coupon | **You** |
+
+Everything uses free tiers: GitHub Pages, GitHub Actions (free for public repos), Supabase Free, Gmail, and FormSubmit.
+
+---
+
+## 1. Put the files on GitHub
+
+Upload everything in this folder to your `Thinklikeme` repository, replacing the old files. The old `Challenge.html`, `mainpuzzle.html`, `js/main.js` and `js/puzzles.js` are no longer used, so delete them.
+
+## 2. Create the free database (Supabase)
+
+1. Go to **supabase.com** → *Start your project* → sign in with GitHub.
+2. *New project*: name `thinklikeme`, pick a strong database password (save it somewhere), region **Canada (Central)** or **East US**. Plan: **Free**.
+3. When it's ready, open **SQL Editor** → *New query*. Paste all of `supabase/schema.sql` and press **Run**. You should see "Success. No rows returned".
+4. Open **Project Settings → API** (or *Data API*). Copy these three values:
+   - **Project URL**, e.g. `https://abcd1234.supabase.co`
+   - **anon public** key (long text starting with `eyJ…`). This one is safe to put on the website.
+   - **service_role** key. **Keep this one secret.** It only goes into GitHub secrets (step 4), never into the website.
+
+## 3. Fill in `js/config.js`
+
+```js
+contactEmail: "your.email@gmail.com",
+supabaseUrl: "https://abcd1234.supabase.co",
+supabaseAnonKey: "eyJ...the anon public key...",
+```
+
+Commit the change. The first time someone books or signs up, FormSubmit emails you an **Activate** link. Click it once.
+
+## 4. Gmail app password (for the robot emails)
+
+1. Your Google account → **Security** → turn on **2-Step Verification** if it's off.
+2. Search for **App passwords** in your Google account settings → create one called `Think Like Me`. Copy the 16-letter password.
+
+## 5. GitHub secrets
+
+In your repo: **Settings → Secrets and variables → Actions → New repository secret**. Add:
+
+| Name | Value |
+| --- | --- |
+| `SUPABASE_URL` | Project URL from step 2 |
+| `SUPABASE_SERVICE_KEY` | service_role key from step 2 |
+| `GMAIL_USER` | your Gmail address |
+| `GMAIL_APP_PASSWORD` | the 16-letter app password |
+| `NOTIFY_TO` | *(optional)* a different address for the emails |
+
+## 6. Start it
+
+1. Repo → **Actions** tab → if asked, click *I understand my workflows, go ahead and enable them*.
+2. Click **Weekly puzzles and Shorts** → **Run workflow** → **Run workflow**. It takes about 10 minutes the first time (it downloads the Lichess puzzle database).
+3. When it finishes:
+   - `challenge.html` on your site shows today's challenge.
+   - You get an email: "Your Think Like Me Shorts are ready to review".
+4. Optional: click **Daily winner email** → **Run workflow** to test the evening email.
+
+## 7. Every day: post the Short (2 minutes)
+
+At about 7 PM Eastern you get an email: **"Today's Short (date): Mate in 3. Post at 8 PM"**.
+
+1. On your phone, open the attached video → **Share → Save video**.
+2. **YouTube app** → **+** → **Short** → pick the video → paste the **title** and **description** from the email → post at 8 PM.
+3. **Instagram app** → **+** → **Reel** → pick the video → paste the **Instagram caption** → share.
+4. Optional: add a trending sound in each app at low volume. Pin the "pinned comment" from the email.
+
+**Why 8 PM?** The challenge closes at 8 PM, so the solution never goes up while people can still play.
+
+The Sunday email also links to a **private draft** with the whole week's Shorts, if you'd rather watch them ahead of time. Don't publish that draft: it would show the answers early.
+
+## 8. When someone wins
+
+The evening email gives the winner's name and email. Reply with a coupon:
+
+- Stripe → *Products → Coupons* → 50% off, *once*, then send the promotion code. If you use Calendly, a Calendly discount code works too.
+- Until the membership exists, a 50%-off trial or single lesson works just as well as the prize.
+
+## 9. Later: YouTube drafts made for you (optional, free)
+
+The robot can also upload each Short to YouTube Studio as **private**, with the title and description filled in, so you only check it and press **Public**. YouTube only allows this after Google approves your app (a free review). Until then, uploaded videos stay locked to private.
+
+1. **console.cloud.google.com** → new project `Think Like Me` → *APIs & Services* → enable **YouTube Data API v3**.
+2. *OAuth consent screen*: External, add your Gmail as a test user. *Credentials* → *Create OAuth client ID* → **Web application**, with redirect URI `https://developers.google.com/oauthplayground`.
+3. Go to **developers.google.com/oauthplayground** → gear icon → *Use your own OAuth credentials* → paste the client ID and secret → choose scope `https://www.googleapis.com/auth/youtube.upload` → *Authorize* → *Exchange authorization code for tokens* → copy the **refresh token**.
+4. Add GitHub secrets `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
+5. Apply for the **YouTube API compliance audit** (search "YouTube API Services audit form"). Use your Privacy page link.
+
+**Only add the three secrets after Google approves.** Once they're added, the 7 PM email includes a link to the private video in YouTube Studio.
+
+Instagram has no draft option for automated posting, so keep posting Reels from your phone.
+
+## 10. Your own website address (instead of aarussh22.github.io)
+
+**Free: `thinklikeme.github.io`**
+1. GitHub → **+** (top right) → **New organization** → *Free* → name it `thinklikeme`. If that's taken, try `thinklikemechess`.
+2. Your `Thinklikeme` repo → *Settings* → bottom → **Transfer** → to the `thinklikeme` organization.
+3. In the new place, *Settings* → rename the repo to **`thinklikeme.github.io`** (exactly the organization name + `.github.io`).
+4. *Settings → Pages* → Source: *Deploy from a branch* → `main` / root → Save. A few minutes later the site is at **https://thinklikeme.github.io**.
+5. Re-add the secrets from step 5 if they didn't come along with the transfer.
+
+**Paid, most professional: `thinklikeme.ca` or `thinklikemechess.com`** (a small yearly fee)
+1. Buy the domain from any registrar (Cloudflare, Namecheap, Porkbun, GoDaddy…).
+2. Repo *Settings → Pages → Custom domain* → type the domain → Save. GitHub shows the DNS records to add at your registrar. Tick **Enforce HTTPS** once it's ready.
+
+**After either option**, tell the videos and descriptions the new address: repo *Settings → Secrets and variables → Actions → **Variables** tab → New variable* `SITE_URL` = `https://thinklikeme.github.io` (or your domain). No code changes are needed: all page links are relative.
+
+---
+
+## If something breaks
+
+| Problem | Fix |
+| --- | --- |
+| Challenge page says "being set up" | `supabaseUrl` / `supabaseAnonKey` are missing in `js/config.js` |
+| "Today's puzzles are on their way" | Run **Weekly puzzles and Shorts** manually |
+| Email subject starts with **ACTION NEEDED** | Tomorrow's puzzles are missing: run the weekly workflow |
+| No emails arrive | Check the Gmail secrets; look in Spam |
+| No 7 PM email one day | GitHub sometimes runs scheduled jobs late. Actions → **Daily Short email** → Run workflow |
+| Supabase says the project is *paused* | Free projects pause after a week with no visits. Open the Supabase dashboard and click *Restore*. The daily email job normally keeps it awake. |
+
+## Credits
+
+Puzzles: [Lichess open puzzle database](https://database.lichess.org/#puzzles) (public domain). Chess logic: chess.js (BSD-2). Pieces: Colin M.L. Burnett, via python-chess. Font: Montserrat (SIL Open Font License).

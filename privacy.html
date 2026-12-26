@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy & Rules – Think Like Me</title>
+  <link rel="stylesheet" href="css/pawn.css" />
+  <script src="js/config.js"></script>
+  <style>
+    .doc { max-width: 760px; margin: 0 auto; background: rgba(0,0,0,.6); border: 1px solid var(--accent-35); border-radius: 14px; padding: 24px 28px; line-height: 1.6; }
+    .doc h2 { color: var(--accent); margin-top: 24px; }
+    .doc a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <main class="wrap">
+    <header class="hero"><h1>Privacy &amp; Rules</h1></header>
+    <article class="doc">
+      <h2>What I collect</h2>
+      <p>When you book a lesson or sign up for puzzles, I collect your name, email, country, the student's age range and your preferred times. If you play the Daily Challenge, I also store your puzzle results and times.</p>
+
+      <h2>Why</h2>
+      <p>To arrange lessons, run the leaderboard and send prizes. I only send the weekly puzzle email and coaching offers if you tick the box asking for them, and every email has an unsubscribe link.</p>
+
+      <h2>Students under 18</h2>
+      <p>Students under 18 must be signed up by a parent or guardian using the parent's email. A parent should be nearby during lessons.</p>
+
+      <h2>Who else sees it</h2>
+      <p>Nobody, except the services that run the site: the form service that delivers booking requests to my email, the booking calendar, and the payment processor. Card details go straight to the payment processor and never touch this site. I never sell your data.</p>
+
+      <h2>Deleting your data</h2>
+      <p>Email me and I'll delete your information within 10 business days: <a id="contact-link" href="#">contact me</a>.</p>
+
+      <h2>Daily Challenge rules (from launch)</h2>
+      <ul>
+        <li>10 new puzzles open every day at 12:00 AM Eastern and close at 8:00 PM Eastern.</li>
+        <li>One attempt per email per day. Ranking is by puzzles solved, then total time.</li>
+        <li>The fastest player who solves all 10 wins 50% off their first month of membership, valid for 14 days. One prize per person per calendar month.</li>
+        <li>No purchase needed to play or win. Unusually fast results may be reviewed before a prize is sent.</li>
+      </ul>
+    </article>
+  </main>
+  <footer class="foot">© 2026 Think Like Me · <a href="index.html">Home</a></footer>
+  <script>
+    (function () {
+      const e = (window.TLM_CONFIG || {}).contactEmail;
+      const a = document.getElementById('contact-link');
+      if (e) { a.href = 'mailto:' + e; a.textContent = e; }
+    })();
+  </script>
+</body>
+</html>
