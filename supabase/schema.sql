@@ -196,10 +196,14 @@ begin
     'started_at', a.started_at);
 end $$;
 
--- Public leaderboard: first names only, finished attempts only.
-create or replace function public.leaderboard(p_day date default null)
+-- Leaderboard. Anyone can see whether today's challenge is open and how many
+-- are playing, but the top list (first names only) is shown only to players
+-- who entered their email and started today's challenge (valid token).
+drop function if exists public.leaderboard(date);
+create or replace function public.leaderboard(p_token uuid default null)
 returns jsonb language sql stable security definer set search_path = public, extensions as $$
-  with d as (select coalesce(p_day, tlm_today()) as day),
+  with d as (select tlm_today() as day),
+  me as (select exists (select 1 from attempts a, d where a.id = p_token and a.day = d.day) as ok),
   ranked as (
     select split_part(a.name, ' ', 1) as name, a.solved,
            (extract(epoch from (a.finished_at - a.started_at)) * 1000)::bigint as ms
@@ -212,7 +216,10 @@ returns jsonb language sql stable security definer set search_path = public, ext
     'open', tlm_is_open(),
     'players', (select count(*) from attempts a, d where a.day = d.day),
     'ready', (select count(*) from daily_puzzles p, d where p.day = d.day) = 10,
-    'top', coalesce((select jsonb_agg(to_jsonb(ranked)) from ranked), '[]'::jsonb))
+    'unlocked', (select ok from me),
+    'top', case when (select ok from me)
+                then coalesce((select jsonb_agg(to_jsonb(ranked)) from ranked), '[]'::jsonb)
+                else null end)
 $$;
 
 -- For the daily winner email (GitHub Action, service key only).
@@ -240,7 +247,7 @@ revoke execute on all functions in schema public from public, anon, authenticate
 grant  execute on function public.start_challenge(text, text, boolean) to anon, authenticated;
 grant  execute on function public.play_move(uuid, text)                 to anon, authenticated;
 grant  execute on function public.get_state(uuid)                       to anon, authenticated;
-grant  execute on function public.leaderboard(date)                     to anon, authenticated;
+grant  execute on function public.leaderboard(uuid)                     to anon, authenticated;
 
 -- The GitHub Actions use the service key (role service_role).
 do $$ begin

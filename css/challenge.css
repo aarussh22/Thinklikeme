@@ -106,3 +106,4 @@ form input[name=name], form input[type=email] {
 
 .foot { text-align: center; padding: 20px; color: #999; font-size: .9rem; }
 @media (max-width: 600px) { .top { padding-top: 52px; } }
+.lb li.locked { text-align: center; line-height: 1.5; }
