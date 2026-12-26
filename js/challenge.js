@@ -225,11 +225,15 @@ function finish(sum) {
 // ---------- Leaderboard ----------
 async function refreshBoard() {
   try {
-    const lb = await rpc('leaderboard');
+    const lb = await rpc('leaderboard', { p_token: S.token || null });
     $('lb-meta').textContent = `${lb.players} player${lb.players === 1 ? '' : 's'} today · ${lb.open ? 'open until 8 PM Eastern' : 'closed'}`;
-    $('lb').innerHTML = lb.top.length
-      ? lb.top.map(r => `<li><span>${escapeHtml(r.name)}</span><b>${r.solved}/10 · ${fmt(r.ms)}</b></li>`).join('')
-      : '<li class="empty">No finishers yet. Be the first!</li>';
+    if (!lb.unlocked) {
+      $('lb').innerHTML = '<li class="empty locked">🔒 Enter your email and start today\'s challenge to see the leaderboard.</li>';
+    } else {
+      $('lb').innerHTML = lb.top.length
+        ? lb.top.map(r => `<li><span>${escapeHtml(r.name)}</span><b>${r.solved}/10 · ${fmt(r.ms)}</b></li>`).join('')
+        : '<li class="empty">No finishers yet. Be the first!</li>';
+    }
     return lb;
   } catch { return null; }
 }
@@ -244,20 +248,21 @@ async function init() {
     return;
   }
 
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  S.token = localStorage.getItem(`tlm-attempt-${day}`) || null;
   const lb = await refreshBoard();
   if (!lb) { status('Could not load the challenge. Please refresh the page.', 'warn'); return; }
   S.day = lb.day;
   setInterval(refreshBoard, 30000);
 
-  const saved = localStorage.getItem(`tlm-attempt-${S.day}`);
-  if (saved) {
-    S.token = saved;
+  if (S.token) {
     try {
-      const st = await rpc('get_state', { p_token: saved });
+      const st = await rpc('get_state', { p_token: S.token });
       if (st.done) return finish(st);
       if (st.puzzle) return startGame(st);
     } catch { /* fall through */ }
     localStorage.removeItem(`tlm-attempt-${S.day}`);
+    S.token = null;
   }
 
   if (!lb.open) return status(MESSAGES.closed);
