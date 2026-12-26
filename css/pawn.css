@@ -163,3 +163,6 @@ body {
 [hidden] { display: none !important; }
 
 html { background-color: #000; }
+
+.plan .price .was { color: #bbb; font-size: 1.2rem; font-weight: 600; text-decoration: line-through; text-decoration-thickness: 2px; margin-right: 6px; }
+.plan .price .free { color: var(--accent); }

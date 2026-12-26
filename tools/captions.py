@@ -82,7 +82,7 @@ def captions(p):
         "Play 10 puzzles like this every day on the Think Like Me Daily Challenge.",
         f"The fastest perfect score wins 50% off coaching: {CHALLENGE_URL}",
         "",
-        f"Want to get better at chess? Online lessons for beginners and kids (Canada, USA, India): {LESSONS_URL}",
+        f"Want to get better at chess? Online lessons for all ages, free trial class (Canada, USA, India): {LESSONS_URL}",
         "",
         "New puzzle every day at 8 PM Eastern. Subscribe so you don't miss one!",
         "",
