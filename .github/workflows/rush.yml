@@ -3,7 +3,8 @@ name: Puzzle Rush puzzles
 # Builds puzzles/rush.json (about 1,200 puzzles from easy to hard) from the
 # Lichess open database and commits it. Runs on the 1st of each month to
 # refresh the puzzles, or by hand: Actions → Puzzle Rush puzzles → Run workflow.
-# Needs no secrets.
+# Practice needs no secrets. With the Supabase secrets set, it also uploads
+# a separate secret pool for Ranked Puzzle Rush.
 
 on:
   schedule:
@@ -37,7 +38,10 @@ jobs:
       - name: Download the Lichess puzzle database
         if: steps.cache.outputs.cache-hit != 'true'
         run: curl -sSfL -o lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
-      - name: Build the Puzzle Rush pool
+      - name: Build the Puzzle Rush pools (practice file + secret Ranked pool in Supabase)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python tools/build_rush.py --csv lichess_db_puzzle.csv.zst --out puzzles/rush.json
       - name: Commit it
         run: |

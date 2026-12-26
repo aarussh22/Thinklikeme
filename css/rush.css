@@ -32,3 +32,14 @@
 .cta p { margin: 0 0 12px; }
 .how { padding-left: 18px; line-height: 1.6; margin: 0; }
 .how li { margin-bottom: 8px; }
+
+.modes.two { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 600px) { .modes.two { grid-template-columns: 1fr; } }
+.ranked-h { margin-top: 22px; }
+.mode.ranked { border-color: rgba(255, 207, 138, .55); }
+.mode.ranked b::before { content: ''; }
+.side-col { display: grid; gap: 16px; align-self: start; }
+.tabs { display: flex; gap: 6px; margin: 4px 0 8px; }
+.tab { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent-35); background: transparent; color: #ddd; cursor: pointer; font-weight: 700; }
+.tab.on { background: var(--accent); color: #000; border-color: var(--accent); }
+.ranked-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(255,207,138,.18); color: #ffcf8a; font-size: .75rem; font-weight: 800; vertical-align: middle; }

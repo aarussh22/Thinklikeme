@@ -1,9 +1,8 @@
 // Think Like Me — Daily Challenge (talks to the Supabase functions in supabase/schema.sql)
 import { Chess } from './vendor/chess.js';
+import { enabled, rpc } from './api.js';
+import { mountAccount } from './account.js';
 
-const cfg = window.TLM_CONFIG || {};
-const API = (cfg.supabaseUrl || '').replace(/\/$/, '');
-const KEY = cfg.supabaseAnonKey || '';
 const $ = id => document.getElementById(id);
 const FILES = 'abcdefgh';
 
@@ -15,19 +14,9 @@ const MESSAGES = {
   bad_name: 'Please enter a first name (up to 30 letters).',
   bad_email: 'Please enter a valid email address.',
   no_attempt: 'We could not find your game. Refresh the page to start again.',
+  not_registered: 'Register (free) to play the Daily Challenge.',
   bad_move: 'That move could not be sent. Try again.',
 };
-
-// ---------- API ----------
-async function rpc(fn, args = {}) {
-  const res = await fetch(`${API}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: `Bearer ${KEY}` },
-    body: JSON.stringify(args),
-  });
-  if (!res.ok) throw new Error(`${fn} failed (${res.status})`);
-  return res.json();
-}
 
 // ---------- State ----------
 const S = {
@@ -195,6 +184,7 @@ function stopClock() { clearInterval(S.timer); }
 function startGame(state) {
   status('');
   $('start').hidden = true;
+  $('account').hidden = true;
   $('done').hidden = true;
   $('game').hidden = false;
   S.results = state.results || '';
@@ -207,6 +197,7 @@ function finish(sum) {
   stopClock();
   $('game').hidden = true;
   $('start').hidden = true;
+  $('account').hidden = true;
   $('done').hidden = false;
   const perfect = sum.solved === 10;
   $('done-title').textContent = perfect ? 'Perfect score!' : 'Finished!';
@@ -225,10 +216,10 @@ function finish(sum) {
 // ---------- Leaderboard ----------
 async function refreshBoard() {
   try {
-    const lb = await rpc('leaderboard', { p_token: S.token || null });
+    const lb = await rpc('leaderboard');
     $('lb-meta').textContent = `${lb.players} player${lb.players === 1 ? '' : 's'} today · ${lb.open ? 'open until 8 PM Eastern' : 'closed'}`;
     if (!lb.unlocked) {
-      $('lb').innerHTML = '<li class="empty locked">🔒 Enter your email and start today\'s challenge to see the leaderboard.</li>';
+      $('lb').innerHTML = '<li class="empty locked">🔒 Register (free) to see the leaderboard.</li>';
     } else {
       $('lb').innerHTML = lb.top.length
         ? lb.top.map(r => `<li><span>${escapeHtml(r.name)}</span><b>${r.solved}/10 · ${fmt(r.ms)}</b></li>`).join('')
@@ -240,52 +231,63 @@ async function refreshBoard() {
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- Start ----------
-async function init() {
-  $('board').addEventListener('click', onBoardClick);
+let LB = null;
 
-  if (!API || !KEY) {
-    status('The Daily Challenge is being set up. Check back soon!', 'warn');
+async function onProfile(profile) {
+  LB = await refreshBoard();
+  if (!LB) { status('Could not load the challenge. Please refresh the page.', 'warn'); return; }
+  S.day = LB.day;
+  $('start').hidden = true;
+  if (!profile.registered) {
+    status(LB.open ? (LB.ready ? '' : MESSAGES.not_ready) : MESSAGES.closed);
     return;
   }
-
-  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  S.token = localStorage.getItem(`tlm-attempt-${day}`) || null;
-  const lb = await refreshBoard();
-  if (!lb) { status('Could not load the challenge. Please refresh the page.', 'warn'); return; }
-  S.day = lb.day;
-  setInterval(refreshBoard, 30000);
-
-  if (S.token) {
+  // Started today already (this or another device)? Carry on.
+  if (profile.today_token) {
+    S.token = profile.today_token;
     try {
       const st = await rpc('get_state', { p_token: S.token });
       if (st.done) return finish(st);
       if (st.puzzle) return startGame(st);
     } catch { /* fall through */ }
-    localStorage.removeItem(`tlm-attempt-${S.day}`);
-    S.token = null;
   }
-
-  if (!lb.open) return status(MESSAGES.closed);
-  if (!lb.ready) return status(MESSAGES.not_ready);
+  if (!LB.open) return status(MESSAGES.closed);
+  if (!LB.ready) return status(MESSAGES.not_ready);
   status('');
+  $('start-title').textContent = `Ready, ${profile.name}?`;
   $('start').hidden = false;
 }
 
-$('start').addEventListener('submit', async e => {
-  e.preventDefault();
-  const f = e.target;
-  const btn = f.querySelector('button');
+async function init() {
+  $('board').addEventListener('click', onBoardClick);
+  if (!enabled) {
+    status('The Daily Challenge is being set up. Check back soon!', 'warn');
+    $('account').hidden = true;
+    return;
+  }
+  setInterval(refreshBoard, 30000);
+  await mountAccount($('account'), {
+    why: 'Registered players can play the Daily Challenge, see the leaderboards and win prizes. Puzzle of the Day and Puzzle Rush practice stay free for everyone.',
+    onChange: p => { onProfile(p); },
+  });
+}
+
+$('go').addEventListener('click', async () => {
+  const btn = $('go');
   btn.disabled = true;
   try {
-    const res = await rpc('start_challenge', {
-      p_name: f.name.value, p_email: f.email.value, p_consent: f.consent.checked,
-    });
+    const res = await rpc('start_challenge');
     if (res.error) { status(MESSAGES[res.error] || res.error, 'warn'); btn.disabled = false; return; }
+    if (res.done) return finish(res);
     S.token = res.token;
-    localStorage.setItem(`tlm-attempt-${S.day}`, res.token);
+    if (res.resume) {
+      const st = await rpc('get_state', { p_token: S.token });
+      return st.done ? finish(st) : startGame(st);
+    }
     startGame({ puzzle: res.puzzle, played: [], results: '' });
   } catch {
     status('Connection problem. Please try again.', 'warn');
+  } finally {
     btn.disabled = false;
   }
 });

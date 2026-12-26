@@ -12,7 +12,7 @@
   <header class="top">
     <a class="home" href="index.html">← Think Like Me</a>
     <h1>♛ Daily Challenge</h1>
-    <p class="tag">10 puzzles. One try a day. Fastest perfect score wins 50% off membership.</p>
+    <p class="tag">10 puzzles. One try a day. Free for registered players. Fastest perfect score wins 50% off membership.</p>
   </header>
 
   <main class="layout">
@@ -21,23 +21,16 @@
       <!-- Status / messages -->
       <div id="status" class="card status">Loading today's challenge…</div>
 
-      <!-- Start form -->
-      <form id="start" class="card" hidden>
-        <h2>Ready?</h2>
-        <p class="muted">The clock starts when you press Start and stops after puzzle 10. A wrong move ends that puzzle.</p>
-        <label>First name (shown on the leaderboard)
-          <input name="name" maxlength="30" autocomplete="given-name" required>
-        </label>
-        <label>Email (a parent's email if you're under 18)
-          <input name="email" type="email" maxlength="254" autocomplete="email" required>
-        </label>
-        <label class="check"><input name="age" type="checkbox" required>
-          <span>I'm 18 or older, or I'm a parent signing up my child.</span></label>
-        <label class="check"><input name="consent" type="checkbox">
-          <span>Send me the weekly puzzle email and coaching offers. I can unsubscribe anytime.</span></label>
-        <button type="submit" class="btn">Start the clock</button>
+      <!-- Register / sign in (6-digit email code) -->
+      <div id="account" class="card"></div>
+
+      <!-- Start (registered players) -->
+      <div id="start" class="card" hidden>
+        <h2 id="start-title">Ready?</h2>
+        <p class="muted">The clock starts when you press Start and stops after puzzle 10. A wrong move ends that puzzle. One try per day.</p>
+        <button id="go" type="button" class="btn">Start the clock</button>
         <p class="small"><a href="privacy.html">Rules &amp; privacy</a></p>
-      </form>
+      </div>
 
       <!-- Game -->
       <div id="game" hidden>
@@ -70,7 +63,7 @@
       <h2>Today's leaderboard</h2>
       <p id="lb-meta" class="muted"></p>
       <ol id="lb" class="lb"></ol>
-      <p class="small">Ranked by puzzles solved, then total time. First names only. Only players who entered their email can see it.</p>
+      <p class="small">Ranked by puzzles solved, then total time. First names only. Registered players can see it.</p>
     </aside>
   </main>
 

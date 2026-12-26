@@ -105,6 +105,15 @@ class Supabase:
                 return ids
             start += 1000
 
+    def rush_ids(self):
+        ids, start = set(), 0
+        while True:
+            rows = self._req("GET", "rush_pool?select=puzzle_id&order=id", headers={"Range": f"{start}-{start + 999}"})
+            ids.update(r["puzzle_id"] for r in rows)
+            if len(rows) < 1000:
+                return ids
+            start += 1000
+
     def filled_days(self, first, last):
         rows = self._req("GET", f"daily_puzzles?select=day&day=gte.{first}&day=lte.{last}")
         count = {}
@@ -187,7 +196,7 @@ def main():
     rng = random.Random(first.isoformat())
 
     sb = None if args.dry_run else Supabase(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
-    used = sb.used_ids() if sb else set()
+    used = (sb.used_ids() | sb.rush_ids()) if sb else set()
     # Never reuse Puzzle Rush puzzles: their answers are public in the browser.
     rush_ids = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "puzzles", "rush_ids.txt")
     if os.path.exists(rush_ids):

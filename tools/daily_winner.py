@@ -52,6 +52,26 @@ def main():
         lines += ["", "PROBLEM: tomorrow's puzzles are missing. Open GitHub → Actions →",
                   "'Weekly puzzles and Shorts' → Run workflow."]
 
+    # Mondays: last week's Ranked Puzzle Rush winner (3-minute board)
+    today = dt.date.fromisoformat(day)
+    if today.weekday() == 0:
+        last_monday = (today - dt.timedelta(days=7)).isoformat()
+        wreq = urllib.request.Request(
+            f"{url}/rest/v1/rpc/weekly_rush_winner", method="POST",
+            data=json.dumps({"p_week": last_monday}).encode(),
+            headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+        with urllib.request.urlopen(wreq, timeout=60) as r:
+            wk = json.loads(r.read())
+        lines += ["", f"RANKED PUZZLE RUSH, week of {last_monday} (3-minute board): {wk['players']} players"]
+        if wk["top"]:
+            w = wk["top"][0]
+            lines += [f"WEEKLY WINNER: {w['name']} <{w['email']}>  score {w['score']} ({w['runs']} runs)",
+                      "To do: email them to book their free 60-minute lesson."]
+            lines += [f"  {i + 2}. {t['name']} <{t['email']}>  {t['score']}" for i, t in enumerate(wk["top"][1:])]
+        else:
+            lines += ["No ranked runs last week."]
+    lines += ["", f"Registered players so far: {d.get('registered', 0)}"]
+
     subject = f"Daily Challenge {day}: " + (f"winner {perfect[0]['name']}" if perfect else f"{d['players']} players, no winner")
     if not d["tomorrow_ready"]:
         subject = "ACTION NEEDED: " + subject
