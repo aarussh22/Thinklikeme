@@ -188,6 +188,10 @@ def main():
 
     sb = None if args.dry_run else Supabase(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
     used = sb.used_ids() if sb else set()
+    # Never reuse Puzzle Rush puzzles: their answers are public in the browser.
+    rush_ids = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "puzzles", "rush_ids.txt")
+    if os.path.exists(rush_ids):
+        used |= set(open(rush_ids).read().split())
     filled = sb.filled_days(days[0], days[-1]) if sb else set()
     print(f"{len(used)} puzzles already used; days already filled: {sorted(filled) or 'none'}")
 

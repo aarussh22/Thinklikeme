@@ -14,6 +14,20 @@ if (video && heading) {
   setTimeout(showHeroHeading, 2500);
 }
 
+// ===== Keep the background video playing on a loop =====
+// Some browsers (and phones in low-power mode) block autoplay until the
+// visitor touches the page, or pause it when the tab is hidden. Retry then.
+if (video) {
+  video.muted = true;            // autoplay is only allowed for muted video
+  video.loop = true;
+  const tryPlay = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+  tryPlay();
+  video.addEventListener('canplay', tryPlay, { once: true });
+  ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(evt =>
+    window.addEventListener(evt, tryPlay, { once: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
+}
+
 // ===== Chess News (Chess.com + FIDE + ChessBase) — title + image + first 5 lines
 // ===== Filters: last 2 days only; rotate sets every 1 hour; background pop + random glow
 async function fetchChessNews() {

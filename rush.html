@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Puzzle Rush – Think Like Me</title>
+  <meta name="description" content="Solve as many chess puzzles as you can before time runs out. Free, no sign-up." />
+  <link rel="stylesheet" href="css/challenge.css" />
+  <link rel="stylesheet" href="css/rush.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="index.html">← Think Like Me</a>
+    <h1>⚡ Puzzle Rush</h1>
+    <p class="tag">Solve as many puzzles as you can. They get harder as you go. 3 mistakes and you're out.</p>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div id="status" class="card status" hidden></div>
+
+      <!-- Pick a mode -->
+      <div id="menu" class="card">
+        <h2>Choose a mode</h2>
+        <div class="modes">
+          <button class="mode" type="button" data-mode="3">
+            <b>3 minutes</b><span>Fast and furious</span><em id="best-3"></em>
+          </button>
+          <button class="mode" type="button" data-mode="5">
+            <b>5 minutes</b><span>More time to think</span><em id="best-5"></em>
+          </button>
+          <button class="mode" type="button" data-mode="0">
+            <b>Survival</b><span>No clock. 3 mistakes ends it</span><em id="best-0"></em>
+          </button>
+        </div>
+        <p class="small">Free, no sign-up. Your best scores are saved on this device.</p>
+      </div>
+
+      <!-- Game -->
+      <div id="game" hidden>
+        <div class="hud">
+          <span class="score"><span id="score">0</span><small>solved</small></span>
+          <span id="strikes" class="strikes"></span>
+          <span id="clock" class="clock">3:00</span>
+        </div>
+        <div class="board-wrap">
+          <div id="board" class="board" aria-label="Chess board"></div>
+          <div id="promo" class="promo" hidden></div>
+        </div>
+        <div class="under">
+          <p id="hint" class="hint">Your move.</p>
+          <span id="level" class="level"></span>
+        </div>
+        <div id="trail" class="trail"></div>
+      </div>
+
+      <!-- Results -->
+      <div id="done" class="card" hidden>
+        <h2 id="done-title">Time's up!</h2>
+        <p class="big"><span id="done-score">0</span> puzzles solved</p>
+        <p id="done-best" class="muted"></p>
+        <div class="row">
+          <button id="again" class="btn" type="button">Play again</button>
+          <button id="share" class="btn ghost" type="button">Copy my score</button>
+          <button id="menu-btn" class="btn ghost" type="button">Change mode</button>
+        </div>
+        <div class="cta">
+          <p><b>Want to solve harder puzzles?</b> Book a free 30-minute trial class. I'll find your weak spots and give you a study plan.</p>
+          <a class="btn" href="pawn.html">Book a free trial class</a>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h2>How it works</h2>
+      <ul class="how">
+        <li>Find the best move. Some puzzles need 2 or 3 moves in a row.</li>
+        <li>Each puzzle is a little harder than the last.</li>
+        <li>A wrong move costs a life. Lose 3 and the run ends.</li>
+        <li>Beat your best score, then try the <a href="challenge.html">Daily Challenge</a> to win 50% off coaching.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="foot">© 2026 Think Like Me · <a href="index.html">Home</a> · <a href="queen.html">Puzzles</a> · <a href="pawn.html">Lessons</a></footer>
+
+  <script type="module" src="js/rush.js"></script>
+</body>
+</html>

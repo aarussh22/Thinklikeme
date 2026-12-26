@@ -1,0 +1,49 @@
+name: Puzzle Rush puzzles
+
+# Builds puzzles/rush.json (about 1,200 puzzles from easy to hard) from the
+# Lichess open database and commits it. Runs on the 1st of each month to
+# refresh the puzzles, or by hand: Actions → Puzzle Rush puzzles → Run workflow.
+# Needs no secrets.
+
+on:
+  schedule:
+    - cron: "41 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: rush-puzzles
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q chess zstandard
+      - name: Month
+        id: m
+        run: echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Cache the Lichess puzzle database
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: lichess_db_puzzle.csv.zst
+          key: lichess-puzzles-${{ steps.m.outputs.month }}
+      - name: Download the Lichess puzzle database
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: curl -sSfL -o lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
+      - name: Build the Puzzle Rush pool
+        run: python tools/build_rush.py --csv lichess_db_puzzle.csv.zst --out puzzles/rush.json
+      - name: Commit it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add puzzles/rush.json puzzles/rush_ids.txt
+          git commit -m "Puzzle Rush: refresh puzzles ($(date +%F))" || echo "No changes"
+          git pull --rebase --autostash -q || true
+          git push
