@@ -2,6 +2,7 @@
 // (Toronto date), picked from puzzles/rush.json. Easier early in the week,
 // harder on the weekend. Unlimited tries; your daily streak is saved on this device.
 import { Board } from './board.js';
+import { enabled, rpc, session } from './api.js';
 
 const el = document.getElementById('potd');
 if (el) init(el);
@@ -50,9 +51,13 @@ async function init(root) {
   const board = new Board($('potd-board'), { onMove: uci => move(uci), promoEl: $('potd-promo') });
   const msg = (t, cls = '') => { $('potd-msg').textContent = t; $('potd-msg').className = `potd-msg ${cls}`; };
 
+  let serverStreak = null;   // registered players: streak follows them across devices
   function showStreak() {
-    const n = Number(store.get('tlm-potd-streak') || 0);
-    $('potd-streak').textContent = n > 0 && store.get('tlm-potd-last') ? `🔥 ${n}-day streak` : '';
+    const n = serverStreak ?? Number(store.get('tlm-potd-streak') || 0);
+    $('potd-streak').textContent = n > 0 ? `🔥 ${n}-day streak` : '';
+  }
+  if (enabled && await session()) {
+    rpc('my_profile').then(p => { if (p.registered) { serverStreak = p.potd_streak; showStreak(); } }).catch(() => {});
   }
 
   function reset() {
@@ -77,6 +82,9 @@ async function init(root) {
         store.set('tlm-potd-streak', String(streak));
         store.set('tlm-potd-last', day);
       }
+    }
+    if (enabled && !sawSolution && serverStreak !== null) {
+      rpc('potd_solved').then(r => { if (r.potd_streak) { serverStreak = r.potd_streak; showStreak(); } }).catch(() => {});
     }
     showStreak();
     msg(mistakes === 0 ? 'Solved first try! New puzzle tomorrow.' : 'Solved! New puzzle tomorrow.', 'ok');

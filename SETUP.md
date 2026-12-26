@@ -9,7 +9,8 @@ After this, everything runs by itself:
 | Every day ~7 PM Eastern | Email with today's Short attached + YouTube title/description + Instagram caption | Automatic |
 | Every day at 8 PM, 2 minutes | Post the Short on YouTube and Instagram from your phone | **You** |
 | Every Sunday morning | Next week's puzzles are picked, plus a private preview of the week's Shorts | Automatic |
-| When someone wins | Email the winner a 50%-off coupon | **You** |
+| Every Monday ~8:20 PM | The same email also names last week's Ranked Puzzle Rush winner | Automatic |
+| When someone wins | Daily Challenge: email a 50%-off coupon. Weekly Rush: book their free 60-minute lesson | **You** |
 
 Everything uses free tiers: GitHub Pages, GitHub Actions (free for public repos), Supabase Free, Gmail, and FormSubmit.
 
@@ -19,7 +20,12 @@ Everything uses free tiers: GitHub Pages, GitHub Actions (free for public repos)
 
 Upload everything in this folder to your `Thinklikeme` repository, replacing the old files. The old `Challenge.html`, `mainpuzzle.html`, `js/main.js` and `js/puzzles.js` are no longer used, so delete them.
 
-## 2. Create the free database (Supabase)
+## 2. Gmail app password (for sign-in codes and robot emails)
+
+1. Your Google account → **Security** → turn on **2-Step Verification** if it's off.
+2. Search for **App passwords** in your Google account settings → create one called `Think Like Me`. Copy the 16-letter password.
+
+## 3. Create the free database (Supabase)
 
 1. Go to **supabase.com** → *Start your project* → sign in with GitHub.
 2. *New project*: name `thinklikeme`, pick a strong database password (save it somewhere), region **Canada (Central)** or **East US**. Plan: **Free**.
@@ -27,9 +33,33 @@ Upload everything in this folder to your `Thinklikeme` repository, replacing the
 4. Open **Project Settings → API** (or *Data API*). Copy these three values:
    - **Project URL**, e.g. `https://abcd1234.supabase.co`
    - **anon public** key (long text starting with `eyJ…`). This one is safe to put on the website.
-   - **service_role** key. **Keep this one secret.** It only goes into GitHub secrets (step 4), never into the website.
+   - **service_role** key. **Keep this one secret.** It only goes into GitHub secrets (step 6), never into the website.
 
-## 3. Fill in `js/config.js`
+## 4. Turn on sign-up with a 6-digit email code
+
+Players register with their email and a 6-digit code (no password). Supabase sends the code through your Gmail.
+
+1. **Authentication → Emails → SMTP Settings** → turn on **Enable custom SMTP**:
+   - Sender email: your Gmail address · Sender name: `Think Like Me`
+   - Host: `smtp.gmail.com` · Port: `465`
+   - Username: your Gmail address · Password: the 16-letter app password from step 2
+   - **Save**.
+2. **Authentication → Emails → Templates**. Change **both** the **Magic Link** and the **Confirm signup** templates:
+   - Subject: `Your Think Like Me code: {{ .Token }}`
+   - Body (replace everything):
+     ```html
+     <h2>Your Think Like Me code</h2>
+     <p>Enter this code to sign in: <strong style="font-size:24px">{{ .Token }}</strong></p>
+     <p>It expires in 1 hour. If you didn't ask for it, ignore this email.</p>
+     ```
+   - **Save** each one.
+3. **Authentication → Rate Limits** → set *emails per hour* to about `100`, then **Save**.
+4. **Authentication → URL Configuration** → Site URL: `https://aarussh22.github.io/Thinklikeme/` (or your own address later).
+5. If you see **Email OTP length** (under Authentication → Sign In / Providers → Email), set it to `6`.
+
+**Test it:** open `challenge.html`, enter your email, and you should get the code in under a minute. Check Spam the first time and mark it "Not spam".
+
+## 5. Fill in `js/config.js`
 
 ```js
 contactEmail: "your.email@gmail.com",
@@ -39,33 +69,29 @@ supabaseAnonKey: "eyJ...the anon public key...",
 
 Commit the change. The first time someone books or signs up, FormSubmit emails you an **Activate** link. Click it once.
 
-## 4. Gmail app password (for the robot emails)
-
-1. Your Google account → **Security** → turn on **2-Step Verification** if it's off.
-2. Search for **App passwords** in your Google account settings → create one called `Think Like Me`. Copy the 16-letter password.
-
-## 5. GitHub secrets
+## 6. GitHub secrets
 
 In your repo: **Settings → Secrets and variables → Actions → New repository secret**. Add:
 
 | Name | Value |
 | --- | --- |
-| `SUPABASE_URL` | Project URL from step 2 |
-| `SUPABASE_SERVICE_KEY` | service_role key from step 2 |
+| `SUPABASE_URL` | Project URL from step 3 |
+| `SUPABASE_SERVICE_KEY` | service_role key from step 3 |
 | `GMAIL_USER` | your Gmail address |
 | `GMAIL_APP_PASSWORD` | the 16-letter app password |
 | `NOTIFY_TO` | *(optional)* a different address for the emails |
 
-## 6. Start it
+## 7. Start it
 
 1. Repo → **Actions** tab → if asked, click *I understand my workflows, go ahead and enable them*.
 2. Click **Weekly puzzles and Shorts** → **Run workflow** → **Run workflow**. It takes about 10 minutes the first time (it downloads the Lichess puzzle database).
-3. When it finishes:
+3. Also run **Puzzle Rush puzzles** once more, so it uploads the secret Ranked Rush puzzles to Supabase.
+4. When it finishes:
    - `challenge.html` on your site shows today's challenge.
    - You get an email: "Your Think Like Me Shorts are ready to review".
 4. Optional: click **Daily winner email** → **Run workflow** to test the evening email.
 
-## 7. Every day: post the Short (2 minutes)
+## 8. Every day: post the Short (2 minutes)
 
 At about 7 PM Eastern you get an email: **"Today's Short (date): Mate in 3. Post at 8 PM"**.
 
@@ -78,14 +104,18 @@ At about 7 PM Eastern you get an email: **"Today's Short (date): Mate in 3. Post
 
 The Sunday email also links to a **private draft** with the whole week's Shorts, if you'd rather watch them ahead of time. Don't publish that draft: it would show the answers early.
 
-## 8. When someone wins
+## 9. When someone wins
+
+**Weekly Ranked Puzzle Rush:** every Monday evening the email names last week's top 3-minute score. Email them to book their free 60-minute lesson.
+
+**Daily Challenge:**
 
 The evening email gives the winner's name and email. Reply with a coupon:
 
 - Stripe → *Products → Coupons* → 50% off, *once*, then send the promotion code. If you use Calendly, a Calendly discount code works too.
 - Until the membership exists, a 50%-off trial or single lesson works just as well as the prize.
 
-## 9. Later: YouTube drafts made for you (optional, free)
+## 10. Later: YouTube drafts made for you (optional, free)
 
 The robot can also upload each Short to YouTube Studio as **private**, with the title and description filled in, so you only check it and press **Public**. YouTube only allows this after Google approves your app (a free review). Until then, uploaded videos stay locked to private.
 
@@ -99,14 +129,14 @@ The robot can also upload each Short to YouTube Studio as **private**, with the 
 
 Instagram has no draft option for automated posting, so keep posting Reels from your phone.
 
-## 10. Your own website address (instead of aarussh22.github.io)
+## 11. Your own website address (instead of aarussh22.github.io)
 
 **Free: `thinklikeme.github.io`**
 1. GitHub → **+** (top right) → **New organization** → *Free* → name it `thinklikeme`. If that's taken, try `thinklikemechess`.
 2. Your `Thinklikeme` repo → *Settings* → bottom → **Transfer** → to the `thinklikeme` organization.
 3. In the new place, *Settings* → rename the repo to **`thinklikeme.github.io`** (exactly the organization name + `.github.io`).
 4. *Settings → Pages* → Source: *Deploy from a branch* → `main` / root → Save. A few minutes later the site is at **https://thinklikeme.github.io**.
-5. Re-add the secrets from step 5 if they didn't come along with the transfer.
+5. Re-add the secrets from step 6 if they didn't come along with the transfer.
 
 **Paid, most professional: `thinklikeme.ca` or `thinklikemechess.com`** (a small yearly fee)
 1. Buy the domain from any registrar (Cloudflare, Namecheap, Porkbun, GoDaddy…).
@@ -120,6 +150,8 @@ Instagram has no draft option for automated posting, so keep posting Reels from 
 
 | Problem | Fix |
 | --- | --- |
+| No sign-in code arrives | Check step 4 (SMTP + both templates), look in Spam, wait 60 seconds before asking again |
+| "Ranked puzzles are being prepared" | Run **Puzzle Rush puzzles** (needs the Supabase secrets) |
 | Challenge page says "being set up" | `supabaseUrl` / `supabaseAnonKey` are missing in `js/config.js` |
 | "Today's puzzles are on their way" | Run **Weekly puzzles and Shorts** manually |
 | Email subject starts with **ACTION NEEDED** | Tomorrow's puzzles are missing: run the weekly workflow |

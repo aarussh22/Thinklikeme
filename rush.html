@@ -7,6 +7,7 @@
   <meta name="description" content="Solve as many chess puzzles as you can before time runs out. Free, no sign-up." />
   <link rel="stylesheet" href="css/challenge.css" />
   <link rel="stylesheet" href="css/rush.css" />
+  <script src="js/config.js"></script>
 </head>
 <body>
   <header class="top">
@@ -33,8 +34,22 @@
             <b>Survival</b><span>No clock. 3 mistakes ends it</span><em id="best-0"></em>
           </button>
         </div>
-        <p class="small">Free, no sign-up. Your best scores are saved on this device.</p>
+        <p class="small">Practice is free, no sign-up. Your best practice scores are saved on this device.</p>
+
+        <h2 class="ranked-h">🏆 Ranked (weekly prize)</h2>
+        <p class="muted">Registered players only. Scores go on this week's leaderboard. The top 3-minute score each week (Monday–Sunday) wins a <b>free 60-minute lesson</b>.</p>
+        <div class="modes two">
+          <button class="mode ranked" type="button" data-ranked="3">
+            <b>Ranked 3 min</b><span>Weekly prize board</span><em id="rbest-3"></em>
+          </button>
+          <button class="mode ranked" type="button" data-ranked="5">
+            <b>Ranked 5 min</b><span>Weekly leaderboard</span><em id="rbest-5"></em>
+          </button>
+        </div>
+        <p class="small">Up to 10 ranked runs per day.</p>
       </div>
+
+      <div id="account" class="card" hidden></div>
 
       <!-- Game -->
       <div id="game" hidden>
@@ -59,6 +74,7 @@
         <h2 id="done-title">Time's up!</h2>
         <p class="big"><span id="done-score">0</span> puzzles solved</p>
         <p id="done-best" class="muted"></p>
+        <p id="done-rank" class="muted"></p>
         <div class="row">
           <button id="again" class="btn" type="button">Play again</button>
           <button id="share" class="btn ghost" type="button">Copy my score</button>
@@ -71,14 +87,26 @@
       </div>
     </section>
 
-    <aside class="card side">
+    <aside class="side-col">
+     <div class="card side">
+      <h2>This week's Ranked Rush</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab on" data-board="3">3 min 🏆</button>
+        <button type="button" class="tab" data-board="5">5 min</button>
+      </div>
+      <p id="rlb-meta" class="muted"></p>
+      <ol id="rlb" class="lb"></ol>
+      <p class="small">Best score per player, Monday–Sunday (Toronto time). Top 3-minute score wins a free lesson.</p>
+     </div>
+     <div class="card side">
       <h2>How it works</h2>
       <ul class="how">
         <li>Find the best move. Some puzzles need 2 or 3 moves in a row.</li>
         <li>Each puzzle is a little harder than the last.</li>
         <li>A wrong move costs a life. Lose 3 and the run ends.</li>
-        <li>Beat your best score, then try the <a href="challenge.html">Daily Challenge</a> to win 50% off coaching.</li>
+        <li>Register for free to play Ranked and win prizes, and try the <a href="challenge.html">Daily Challenge</a> too.</li>
       </ul>
+     </div>
     </aside>
   </main>
 
