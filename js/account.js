@@ -29,7 +29,7 @@ export async function mountAccount(el, { onChange = () => {}, why = '' } = {}) {
       <form class="acct" data-step="email">
         <h2>Register or sign in</h2>
         ${why ? `<p class="muted">${why}</p>` : ''}
-        <label>Email (a parent's email if you're under 18)
+        <label>Email
           <input name="email" type="email" maxlength="254" autocomplete="email" required value="${esc(email)}">
         </label>
         <button type="submit" class="btn">Email me a 6-digit code</button>
@@ -62,11 +62,10 @@ export async function mountAccount(el, { onChange = () => {}, why = '' } = {}) {
           <input name="name" maxlength="30" autocomplete="given-name" required>
         </label>
         <label class="check"><input name="age" type="checkbox" required>
-          <span>I'm 18 or older, or I'm a parent signing up my child.</span></label>
+          <span>I agree to the <a href="privacy.html" target="_blank">Rules &amp; Privacy</a>.</span></label>
         <label class="check"><input name="consent" type="checkbox">
           <span>Send me the weekly puzzle email and coaching offers. I can unsubscribe anytime.</span></label>
         <button type="submit" class="btn">Finish registration</button>
-        <p class="small"><a href="privacy.html">Rules &amp; privacy</a></p>
         <p class="acct-msg warn">${esc(msg)}</p>
       </form>`;
   }

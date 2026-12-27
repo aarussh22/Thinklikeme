@@ -106,7 +106,7 @@ The Sunday email also links to a **private draft** with the whole week's Shorts,
 
 ## 9. When someone wins
 
-**Weekly Ranked Puzzle Rush:** every Monday evening the email names last week's top 3-minute score. Email them to book their free 60-minute lesson.
+**Weekly Ranked Puzzle Rush:** every Monday evening the email names last week's top 2-minute score. Email them to book their free 60-minute lesson.
 
 **Daily Challenge:**
 

@@ -77,7 +77,7 @@ create index if not exists rush_pool_level on public.rush_pool (level);
 create table if not exists public.rush_runs (
   id           uuid primary key default gen_random_uuid(),
   player_id    uuid        not null,
-  mode         smallint    not null check (mode in (3, 5)),   -- minutes
+  mode         smallint    not null check (mode in (2, 3, 5)),   -- minutes (2 since Dec 2026)
   day          date        not null,                          -- Toronto date
   week         date        not null,                          -- Monday of that week
   started_at   timestamptz not null default now(),
@@ -92,6 +92,8 @@ create table if not exists public.rush_runs (
 );
 create index if not exists rush_runs_board on public.rush_runs (week, mode, score desc);
 create index if not exists rush_runs_player_day on public.rush_runs (player_id, day);
+alter table public.rush_runs drop constraint if exists rush_runs_mode_check;
+alter table public.rush_runs add constraint rush_runs_mode_check check (mode in (2, 3, 5));
 
 alter table public.players       enable row level security;
 alter table public.daily_puzzles enable row level security;
@@ -346,7 +348,7 @@ declare
   r  rush_runs;
 begin
   if me.id is null then return jsonb_build_object('error', 'not_registered'); end if;
-  if p_mode not in (3, 5) then return jsonb_build_object('error', 'bad_mode'); end if;
+  if p_mode <> 2 then return jsonb_build_object('error', 'bad_mode'); end if;   -- every ranked run is 2 minutes
   if not exists (select 1 from rush_pool) then return jsonb_build_object('error', 'not_ready'); end if;
   if (select count(*) from rush_runs where player_id = me.id and day = tlm_today()) >= 10 then
     return jsonb_build_object('error', 'daily_limit');
@@ -423,7 +425,7 @@ begin
 end $$;
 
 -- This week's Ranked Rush board (best score per player). Registered players only.
-create or replace function public.rush_leaderboard(p_mode int default 3)
+create or replace function public.rush_leaderboard(p_mode int default 2)
 returns jsonb language sql stable security definer set search_path = public, extensions as $$
   with me as (select (tlm_me()).id as id),
   best as (
@@ -461,12 +463,12 @@ returns jsonb language sql stable security definer set search_path = public, ext
         order by (finished_at - started_at) asc limit 5) w), '[]'::jsonb))
 $$;
 
--- Last week's Ranked Rush (3-minute) winner. p_week = that week's Monday.
+-- Last week's Ranked Rush (2-minute) winner. p_week = that week's Monday.
 create or replace function public.weekly_rush_winner(p_week date)
 returns jsonb language sql stable security definer set search_path = public, extensions as $$
   with best as (
     select player_id, max(score) as score, count(*) as runs from rush_runs
-    where week = p_week and mode = 3 and finished_at is not null group by player_id)
+    where week = p_week and mode = 2 and finished_at is not null group by player_id)
   select jsonb_build_object(
     'week', p_week,
     'players', (select count(*) from best),
