@@ -20,8 +20,8 @@ window.TLM_CONFIG = {
   // Daily Challenge database (Supabase → Project Settings → API).
   // Both values are safe to publish: the database only lets visitors
   // call the challenge functions, never read the answers or emails.
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://xcjzplljvypejpymhwzb.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjanpwbGxqdnlwZWpweW1od3piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzOTEyNjMsImV4cCI6MjExMzk2NzI2M30.EF827McVdRta3rgdX8oSe69cCrpCKauieCJcjkSBcgE",
 
   // Prices shown on the "Book a Session" page. The trial price is shown
   // crossed out, with "FREE" next to it.
