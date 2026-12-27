@@ -914,3 +914,53 @@ html { background-color: #000; }
   .stair-icon .orbit-text { animation-play-state: running; }
   #staircase-icons { gap: 1.5rem 1rem; margin-top: 3rem; }
 }
+
+
+/* =========================
+   Spinning rings: spin the whole ring (an HTML box), not the SVG text.
+   Safari spins SVG text around the wrong centre, which pushed the ring
+   out of its box and cut it off on iPhones.
+   ========================= */
+.orbit-svg {
+  overflow: visible;
+  transform-origin: 50% 50%;
+  animation: ring-spin 7s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+.orbit-text { animation: none !important; transform: none !important; }
+.stair-icon:hover .orbit-svg,
+.stair-icon.tapped .orbit-svg { animation-play-state: running; }
+.stair-icon.rev .orbit-svg { animation-direction: reverse; }
+@keyframes ring-spin {
+  from { transform: rotate(-90deg); }
+  to   { transform: rotate(270deg); }
+}
+@media (hover: none), (max-width: 700px) {
+  .stair-icon .orbit-svg { opacity: 1; animation-play-state: running; }
+}
+
+/* =========================
+   Top bar on phones: title on its own row, icons spread out below it
+   ========================= */
+@media (max-width: 600px) {
+  #top-nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: .35rem;
+    padding: .55rem 1.1rem .5rem;
+  }
+  #nav-title {
+    position: static;
+    order: -1;
+    width: 100%;
+    text-align: center;
+    transform: none;
+    animation: none;
+    opacity: 1;
+    font-size: 1.35rem;
+  }
+  #nav-title:hover { transform: none; }
+  .nav-left { gap: 1.4rem; }
+  .nav-icon { font-size: 1.25rem; }
+}
