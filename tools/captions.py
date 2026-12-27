@@ -4,7 +4,7 @@ import os
 
 # The website address used in videos and descriptions. Change it in ONE place:
 # GitHub → Settings → Secrets and variables → Actions → Variables → SITE_URL
-SITE_URL = (os.environ.get("SITE_URL") or "https://aarussh22.github.io/Thinklikeme").rstrip("/")
+SITE_URL = (os.environ.get("SITE_URL") or "https://thinklikemechess.github.io").rstrip("/")
 SITE_SHORT = SITE_URL.split("://", 1)[-1]
 CHALLENGE_URL = f"{SITE_URL}/challenge.html"
 LESSONS_URL = f"{SITE_URL}/pawn.html"

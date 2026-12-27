@@ -54,7 +54,7 @@ Players register with their email and a 6-digit code (no password). Supabase sen
      ```
    - **Save** each one.
 3. **Authentication → Rate Limits** → set *emails per hour* to about `100`, then **Save**.
-4. **Authentication → URL Configuration** → Site URL: `https://aarussh22.github.io/Thinklikeme/` (or your own address later).
+4. **Authentication → URL Configuration** → Site URL: `https://thinklikemechess.github.io/` (or your own domain later).
 5. If you see **Email OTP length** (under Authentication → Sign In / Providers → Email), set it to `6`.
 
 **Test it:** open `challenge.html`, enter your email, and you should get the code in under a minute. Check Spam the first time and mark it "Not spam".
@@ -129,7 +129,11 @@ The robot can also upload each Short to YouTube Studio as **private**, with the 
 
 Instagram has no draft option for automated posting, so keep posting Reels from your phone.
 
-## 11. Your own website address (instead of aarussh22.github.io)
+## 11. Your own website address
+
+The site lives at **https://thinklikemechess.github.io** (repo `thinklikemechess/thinklikemechess.github.io`). To use a paid domain instead, follow the second option below.
+
+### Options
 
 **Free: `thinklikeme.github.io`**
 1. GitHub → **+** (top right) → **New organization** → *Free* → name it `thinklikeme`. If that's taken, try `thinklikemechess`.
