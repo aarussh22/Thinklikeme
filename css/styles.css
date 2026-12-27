@@ -908,18 +908,9 @@ footer a { color: var(--accent); }
 
 html { background-color: #000; }
 
-/* Phones and tablets: there is no hover, so always show what each piece opens */
+/* Phones and tablets: there is no hover, so the name always spins around each piece */
 @media (hover: none), (max-width: 700px) {
   .stair-icon .orbit-svg { opacity: 1; }
   .stair-icon .orbit-text { animation-play-state: running; }
-  .stair-icon .label {
-    display: block;
-    margin-top: 6px;
-    font-weight: 800;
-    font-size: 1rem;
-    letter-spacing: .5px;
-    color: var(--accent);
-    text-align: center;
-  }
   #staircase-icons { gap: 1.5rem 1rem; margin-top: 3rem; }
 }
