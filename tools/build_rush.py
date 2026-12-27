@@ -13,6 +13,7 @@ import json
 import os
 import random
 import sys
+import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -95,8 +96,11 @@ def main():
             f"{url}/rest/v1/rpc/replace_rush_pool", method="POST",
             data=json.dumps({"p_rows": ranked}).encode(),
             headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            print(f"Uploaded {resp.read().decode()} Ranked Rush puzzles to Supabase")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                print(f"Uploaded {resp.read().decode()} Ranked Rush puzzles to Supabase")
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f"Supabase refused the Ranked pool upload ({e.code}): {e.read().decode()[:500]}")
     else:
         print("Supabase secrets not set: Ranked Rush pool not uploaded (practice still works)")
 

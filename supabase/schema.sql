@@ -479,7 +479,7 @@ $$;
 create or replace function public.replace_rush_pool(p_rows jsonb)
 returns int language plpgsql volatile security definer set search_path = public, extensions as $$
 begin
-  delete from rush_pool;
+  delete from rush_pool where true;   -- Supabase requires a WHERE on deletes made through the API
   insert into rush_pool (level, rating, puzzle_id, fen, moves, accept)
   select (x->>'level')::smallint, (x->>'rating')::int, x->>'puzzle_id', x->>'fen',
          array(select jsonb_array_elements_text(x->'moves')), x->'accept'
