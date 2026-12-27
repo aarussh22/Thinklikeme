@@ -52,7 +52,7 @@ def main():
         lines += ["", "PROBLEM: tomorrow's puzzles are missing. Open GitHub → Actions →",
                   "'Weekly puzzles and Shorts' → Run workflow."]
 
-    # Mondays: last week's Ranked Puzzle Rush winner (3-minute board)
+    # Mondays: last week's Ranked Puzzle Rush winner (2-minute board)
     today = dt.date.fromisoformat(day)
     if today.weekday() == 0:
         last_monday = (today - dt.timedelta(days=7)).isoformat()
@@ -62,7 +62,7 @@ def main():
             headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
         with urllib.request.urlopen(wreq, timeout=60) as r:
             wk = json.loads(r.read())
-        lines += ["", f"RANKED PUZZLE RUSH, week of {last_monday} (3-minute board): {wk['players']} players"]
+        lines += ["", f"RANKED PUZZLE RUSH, week of {last_monday} (2-minute board): {wk['players']} players"]
         if wk["top"]:
             w = wk["top"][0]
             lines += [f"WEEKLY WINNER: {w['name']} <{w['email']}>  score {w['score']} ({w['runs']} runs)",

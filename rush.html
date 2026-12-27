@@ -13,7 +13,7 @@
   <header class="top">
     <a class="home" href="index.html">← Think Like Me</a>
     <h1>⚡ Puzzle Rush</h1>
-    <p class="tag">Solve as many puzzles as you can. They get harder as you go. 3 mistakes and you're out.</p>
+    <p class="tag">2 minutes. Solve as many puzzles as you can. They get harder as you go. 3 mistakes and you're out.</p>
   </header>
 
   <main class="layout">
@@ -23,27 +23,18 @@
       <!-- Pick a mode -->
       <div id="menu" class="card">
         <h2>Choose a mode</h2>
-        <div class="modes">
-          <button class="mode" type="button" data-mode="3">
-            <b>3 minutes</b><span>Fast and furious</span><em id="best-3"></em>
-          </button>
-          <button class="mode" type="button" data-mode="5">
-            <b>5 minutes</b><span>More time to think</span><em id="best-5"></em>
-          </button>
-          <button class="mode" type="button" data-mode="0">
-            <b>Survival</b><span>No clock. 3 mistakes ends it</span><em id="best-0"></em>
+        <div class="modes one">
+          <button class="mode" type="button" data-mode="2">
+            <b>Practice · 2 minutes</b><span>Free, no sign-up</span><em id="best-2"></em>
           </button>
         </div>
         <p class="small">Practice is free, no sign-up. Your best practice scores are saved on this device.</p>
 
         <h2 class="ranked-h">🏆 Ranked (weekly prize)</h2>
-        <p class="muted">Registered players only. Scores go on this week's leaderboard. The top 3-minute score each week (Monday–Sunday) wins a <b>free 60-minute lesson</b>.</p>
-        <div class="modes two">
-          <button class="mode ranked" type="button" data-ranked="3">
-            <b>Ranked 3 min</b><span>Weekly prize board</span><em id="rbest-3"></em>
-          </button>
-          <button class="mode ranked" type="button" data-ranked="5">
-            <b>Ranked 5 min</b><span>Weekly leaderboard</span><em id="rbest-5"></em>
+        <p class="muted">Registered players only. Scores go on this week's leaderboard. The top score each week (Monday–Sunday) wins a <b>free 60-minute lesson</b>.</p>
+        <div class="modes one">
+          <button class="mode ranked" type="button" data-ranked="2">
+            <b>Ranked · 2 minutes</b><span>Weekly prize board</span><em id="rbest-2"></em>
           </button>
         </div>
         <p class="small">Up to 10 ranked runs per day.</p>
@@ -56,7 +47,7 @@
         <div class="hud">
           <span class="score"><span id="score">0</span><small>solved</small></span>
           <span id="strikes" class="strikes"></span>
-          <span id="clock" class="clock">3:00</span>
+          <span id="clock" class="clock">2:00</span>
         </div>
         <div class="board-wrap">
           <div id="board" class="board" aria-label="Chess board"></div>
@@ -90,20 +81,16 @@
     <aside class="side-col">
      <div class="card side">
       <h2>This week's Ranked Rush</h2>
-      <div class="tabs" role="tablist">
-        <button type="button" class="tab on" data-board="3">3 min 🏆</button>
-        <button type="button" class="tab" data-board="5">5 min</button>
-      </div>
       <p id="rlb-meta" class="muted"></p>
       <ol id="rlb" class="lb"></ol>
-      <p class="small">Best score per player, Monday–Sunday (Toronto time). Top 3-minute score wins a free lesson.</p>
+      <p class="small">Best 2-minute score per player, Monday–Sunday (Toronto time). Top score wins a free lesson.</p>
      </div>
      <div class="card side">
       <h2>How it works</h2>
       <ul class="how">
         <li>Find the best move. Some puzzles need 2 or 3 moves in a row.</li>
         <li>Each puzzle is a little harder than the last.</li>
-        <li>A wrong move costs a life. Lose 3 and the run ends.</li>
+        <li>You have 2 minutes. A wrong move costs a life; lose 3 and the run ends early.</li>
         <li>Register for free to play Ranked and win prizes, and try the <a href="challenge.html">Daily Challenge</a> too.</li>
       </ul>
      </div>

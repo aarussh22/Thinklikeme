@@ -352,3 +352,10 @@ footer {
   }
 }
 html { background-color: #000; }
+
+/* Phone fixes */
+html, body { overflow-x: clip; }
+.modal-card { box-sizing: border-box; max-width: calc(100vw - 24px); }
+@media (max-width: 600px) {
+  .level { box-sizing: border-box; max-width: calc(100vw - 24px); }
+}

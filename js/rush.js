@@ -7,15 +7,16 @@ import { mountAccount } from './account.js';
 
 const $ = id => document.getElementById(id);
 const LIVES = 3;
-const MODE_NAME = { 3: '3 minutes', 5: '5 minutes', 0: 'Survival' };
+const MODE_NAME = { 2: '2 minutes' };
+const MINUTES = 2;   // every run lasts 2 minutes
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const G = {
-  levels: null, mode: 3, ranked: false, run: null, score: 0, misses: 0, level: 0, used: new Set(),
+  levels: null, mode: MINUTES, ranked: false, run: null, score: 0, misses: 0, level: 0, used: new Set(),
   puzzle: null, moves: [], ply: 2, rating: 0, endAt: 0, timer: null, over: true, trail: [],
 };
 let profile = { signed_in: false };
-let boardMode = 3;
+let boardMode = MINUTES;
 let account = null;
 
 const board = new Board($('board'), { onMove: uci => (G.ranked ? rankedMove(uci) : practiceMove(uci)), promoEl: $('promo') });
@@ -31,10 +32,8 @@ function show(id) { for (const s of ['menu', 'game', 'done']) $(s).hidden = s !=
 function status(msg) { $('status').hidden = !msg; $('status').textContent = msg || ''; }
 
 function renderMenu() {
-  for (const m of [3, 5, 0]) {
-    const b = best(m);
-    $(`best-${m}`).textContent = b ? `Your best: ${b}` : '';
-  }
+  const b = best(MINUTES);
+  $(`best-${MINUTES}`).textContent = b ? `Your best: ${b}` : '';
   show('menu');
   $('account').hidden = !enabled;
   refreshRanked();
@@ -64,7 +63,7 @@ function startClock(ms, onEnd) {
 function resetRun(mode, ranked) {
   Object.assign(G, { mode, ranked, score: 0, misses: 0, level: 0, used: new Set(), trail: [], over: false, rating: 0 });
   show('game');
-  $('clock').hidden = !mode;
+  $('clock').hidden = false;
   renderHud();
 }
 
@@ -86,8 +85,7 @@ function markPuzzle(solved) {
 // ---------- Practice (in the browser) ----------
 function startPractice(mode) {
   resetRun(mode, false);
-  if (mode) startClock(mode * 60000, () => finishPractice("Time's up!"));
-  else clearInterval(G.timer);
+  startClock(mode * 60000, () => finishPractice("Time's up!"));
   nextPractice();
 }
 
@@ -212,8 +210,8 @@ function finishRanked(sum, title = "Time's up!") {
   $('done-title').textContent = record ? 'New weekly best!' : title;
   $('done-score').textContent = sum.score;
   $('done-best').textContent = `Ranked · ${MODE_NAME[G.mode]} · your best this week: ${sum.best ?? sum.score}`;
-  $('done-rank').textContent = sum.rank ? `You're #${sum.rank} on this week's ${G.mode}-minute board.` +
-    (G.mode === 3 && sum.rank === 1 ? ' Stay on top until Sunday night to win a free lesson!' : '') : '';
+  $('done-rank').textContent = sum.rank ? `You're #${sum.rank} on this week's board.` +
+    (sum.rank === 1 ? ' Stay on top until Sunday night to win a free lesson!' : '') : '';
   $('share').textContent = 'Copy my score';
   show('done');
   boardMode = G.mode;
@@ -222,8 +220,7 @@ function finishRanked(sum, title = "Time's up!") {
 
 // ---------- Weekly leaderboard ----------
 async function refreshRanked() {
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.board) === boardMode));
-  for (const m of [3, 5]) $(`rbest-${m}`).textContent = '';
+  $(`rbest-${MINUTES}`).textContent = '';
   if (!enabled) {
     $('rlb-meta').textContent = 'Ranked Puzzle Rush opens soon.';
     $('rlb').innerHTML = '';
@@ -248,7 +245,6 @@ document.querySelectorAll('.mode[data-mode]').forEach(b => b.addEventListener('c
   if (G.levels) { status(''); startPractice(Number(b.dataset.mode)); }
 }));
 document.querySelectorAll('.mode[data-ranked]').forEach(b => b.addEventListener('click', () => startRanked(Number(b.dataset.ranked))));
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { boardMode = Number(t.dataset.board); refreshRanked(); }));
 $('again').addEventListener('click', () => (G.ranked ? startRanked(G.mode) : startPractice(G.mode)));
 $('menu-btn').addEventListener('click', renderMenu);
 $('share').addEventListener('click', async () => {

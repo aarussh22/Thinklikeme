@@ -203,3 +203,11 @@ html { background-color: #000; }
 .profile-links { margin-top: 18px; font-size: 1rem; }
 .profile-links a, .rating-source a { color: var(--accent); font-weight: 700; }
 .rating-source { text-align: center; margin-top: 18px; font-size: .95rem; position: relative; z-index: 1; }
+
+/* Phone fixes */
+html, body { overflow-x: clip; }
+.rating-stat-box { box-sizing: border-box; max-width: calc(100vw - 32px); }
+@media (max-width: 600px) {
+  .rating-stat-box { width: 100%; padding: 1.4rem; }
+  .teach-box { margin-left: 8px; margin-right: 8px; padding: 18px; }
+}

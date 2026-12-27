@@ -29,8 +29,8 @@
 
 html,
 body {
-  height: 100%;
-  overflow-x: hidden;
+  min-height: 100%;
+  overflow-x: clip;   /* clip (not hidden) so the page itself scrolls, also on phones */
   font-family: 'Arial', sans-serif;
   background-color: var(--bg);
   color: var(--text);
@@ -907,3 +907,10 @@ footer a { color: var(--accent); }
 [hidden] { display: none !important; }
 
 html { background-color: #000; }
+
+/* Phones and tablets: there is no hover, so the name always spins around each piece */
+@media (hover: none), (max-width: 700px) {
+  .stair-icon .orbit-svg { opacity: 1; }
+  .stair-icon .orbit-text { animation-play-state: running; }
+  #staircase-icons { gap: 1.5rem 1rem; margin-top: 3rem; }
+}
