@@ -115,19 +115,22 @@ The evening email gives the winner's name and email. Reply with a coupon:
 - Stripe → *Products → Coupons* → 50% off, *once*, then send the promotion code. If you use Calendly, a Calendly discount code works too.
 - Until the membership exists, a 50%-off trial or single lesson works just as well as the prize.
 
-## 10. Later: YouTube drafts made for you (optional, free)
+## 10. YouTube: daily Shorts uploaded and scheduled for you (free)
 
-The robot can also upload each Short to YouTube Studio as **private**, with the title and description filled in, so you only check it and press **Public**. YouTube only allows this after Google approves your app (a free review). Until then, uploaded videos stay locked to private.
+Once this is set up, the robot uploads each Short at about 6 to 9 PM with the title and description filled in, **scheduled to go public at 8:05 PM Toronto**. You get the usual email with a YouTube Studio link: check it, and do nothing if it's fine. To stop one, set it to Private.
 
-1. **console.cloud.google.com** → new project `Think Like Me` → *APIs & Services* → enable **YouTube Data API v3**.
-2. *OAuth consent screen*: External, add your Gmail as a test user. *Credentials* → *Create OAuth client ID* → **Web application**, with redirect URI `https://developers.google.com/oauthplayground`.
-3. Go to **developers.google.com/oauthplayground** → gear icon → *Use your own OAuth credentials* → paste the client ID and secret → choose scope `https://www.googleapis.com/auth/youtube.upload` → *Authorize* → *Exchange authorization code for tokens* → copy the **refresh token**.
-4. Add GitHub secrets `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
-5. Apply for the **YouTube API compliance audit** (search "YouTube API Services audit form"). Use your Privacy page link.
+YouTube only allows public uploads from an app after a free Google review (the "API compliance audit"). Before approval, uploads get **locked private forever**, so don't add the secrets until you're approved.
 
-**Only add the three secrets after Google approves.** Once they're added, the 7 PM email includes a link to the private video in YouTube Studio.
+Use the **Google account that owns the Think Like Me channel** for every step, even if it isn't your website Gmail.
 
-Instagram has no draft option for automated posting, so keep posting Reels from your phone.
+1. **console.cloud.google.com** → create a project `Think Like Me` → *APIs & Services → Library* → enable **YouTube Data API v3**.
+2. *APIs & Services → OAuth consent screen*: External, app name `Think Like Me`, support email = your email, app domain/home page `https://thinklikemechess.github.io`, privacy policy `https://thinklikemechess.github.io/privacy.html`. Then press **Publish app** (set it to *In production*). Testing mode makes the key expire every 7 days.
+3. *Credentials → Create credentials → OAuth client ID* → **Web application** → add the redirect URI `https://developers.google.com/oauthplayground` → copy the **Client ID** and **Client secret**.
+4. Apply for the audit: search **"YouTube API Services Audit and Quota Extension Form"**. Say it's a personal tool that uploads one Short a day to your own channel, using your project number. Wait for Google's email (usually 2 to 6 weeks).
+5. After approval: open **developers.google.com/oauthplayground** → gear icon → tick *Use your own OAuth credentials* → paste the ID and secret → in the box on the left, type `https://www.googleapis.com/auth/youtube.upload` → **Authorize APIs** → sign in and **choose the Think Like Me channel** → *Advanced → continue* if it warns → **Exchange authorization code for tokens** → copy the **Refresh token**.
+6. GitHub → repo → *Settings → Secrets and variables → Actions* → add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
+
+The pinned comment can't be added by the robot. It's in the email, so paste and pin it from the YouTube app. Instagram has no free automatic posting, so keep posting Reels from your phone.
 
 ## 11. Your own website address
 
