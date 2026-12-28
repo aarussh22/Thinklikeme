@@ -37,22 +37,51 @@ def _seconds(path):
         return w.getnframes() / w.getframerate()
 
 
-def speak(text, path):
+def _one(text, path, slow):
     voice = _piper()
     if voice:
         try:
+            cfg = None
+            try:
+                from piper import SynthesisConfig
+                cfg = SynthesisConfig(length_scale=slow)
+            except Exception:
+                pass
             with wave.open(path, "wb") as w:
                 if hasattr(voice, "synthesize_wav"):
-                    voice.synthesize_wav(text, w)
+                    voice.synthesize_wav(text, w, syn_config=cfg)
                 else:
                     voice.synthesize(text, w)
-            return _seconds(path)
+            return True
         except Exception as e:
             print(f"(Piper failed: {e})")
     if shutil.which("espeak-ng"):
-        subprocess.run(["espeak-ng", "-v", "en-us", "-s", "160", "-w", path, text], check=True)
-        return _seconds(path)
-    return None
+        subprocess.run(["espeak-ng", "-v", "en-us", "-s", str(int(165 / slow)), "-w", path, text], check=True)
+        return True
+    return False
+
+
+def speak(text, path, slow=1.0):
+    """text: a string, or a list of (sentence, pause_seconds_after).
+    slow > 1 talks slower. Returns seconds of audio, or None (no voice)."""
+    parts = [(text, 0)] if isinstance(text, str) else list(text)
+    frames, params = [], None
+    for i, (t, pause) in enumerate(parts):
+        tmp = f"{path}.{i}.wav"
+        if not _one(t, tmp, slow):
+            return None
+        with wave.open(tmp, "rb") as w:
+            params = w.getparams()
+            frames.append(w.readframes(w.getnframes()))
+        os.remove(tmp)
+        if pause:
+            frames.append(b"\0" * int(pause * params.framerate) * params.sampwidth * params.nchannels)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(params.nchannels)
+        w.setsampwidth(params.sampwidth)
+        w.setframerate(params.framerate)
+        w.writeframes(b"".join(frames))
+    return _seconds(path)
 
 
 def read_wav(path, rate=44100):

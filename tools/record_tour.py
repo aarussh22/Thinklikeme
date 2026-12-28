@@ -1,4 +1,4 @@
-"""Record a short phone-size tour of the website for the Shorts' promo part.
+"""Record a short laptop-size tour of the website for the Shorts' promo part.
 
   python tools/record_tour.py --site https://thinklikemechess.github.io --out assets/promo/site_tour.mp4
 
@@ -17,7 +17,7 @@ import urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-W, H = 540, 960
+W, H = 1120, 700   # laptop screen (16:10), shown on the laptop in the Shorts
 
 
 def fnv(s):
@@ -54,8 +54,8 @@ async def record(site, out):
     tmp = tempfile.mkdtemp()
     async with async_playwright() as p:
         br = await p.chromium.launch()
-        ctx = await br.new_context(viewport={"width": W, "height": H}, device_scale_factor=2, is_mobile=True,
-                                   has_touch=True, record_video_dir=tmp, record_video_size={"width": W, "height": H})
+        ctx = await br.new_context(viewport={"width": W, "height": H}, device_scale_factor=1,
+                                   record_video_dir=tmp, record_video_size={"width": W, "height": H})
         pg = await ctx.new_page()
         await pg.goto(f"{site}/", wait_until="networkidle")
         await pg.wait_for_timeout(1800)
@@ -66,11 +66,11 @@ async def record(site, out):
         await pg.wait_for_timeout(1200)
         for i in range(1, len(moves), 2):  # solve it: tap piece, tap square
             u = moves[i]
-            await pg.tap(f'#potd-board .sq[data-sq="{u[:2]}"]')
+            await pg.click(f'#potd-board .sq[data-sq="{u[:2]}"]')
             await pg.wait_for_timeout(350)
-            await pg.tap(f'#potd-board .sq[data-sq="{u[2:4]}"]')
+            await pg.click(f'#potd-board .sq[data-sq="{u[2:4]}"]')
             if len(u) == 5:
-                await pg.tap(f'#potd-promo button[data-p="{u[4]}"]')
+                await pg.click(f'#potd-promo button[data-p="{u[4]}"]')
             await pg.wait_for_timeout(900)
         await pg.wait_for_timeout(1000)
         await pg.goto(f"{site}/challenge.html", wait_until="networkidle")

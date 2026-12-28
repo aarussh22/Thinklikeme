@@ -1,6 +1,6 @@
 name: Record website tour
 
-# Films a short phone-size tour of the website (homepage scroll, the Puzzle of
+# Films a short laptop-size tour of the website (homepage scroll, the Puzzle of
 # the Day being solved, Daily Challenge, Puzzle Rush) for the "New here?" part
 # of every Short, and saves it as assets/promo/site_tour.mp4.
 # Runs on the 1st of each month so the tour stays up to date, or by hand.
