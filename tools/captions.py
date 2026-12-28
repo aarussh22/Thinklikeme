@@ -69,6 +69,8 @@ def captions(p):
     trick = idea(p)
     key_idea = f"Hint: look for {trick}." if trick else "Hint: start with checks, captures and threats."
 
+    r = int(p.get("rating") or 0)
+    spice = "Mild 🌶️" if r < 1300 else ("Spicy 🌶️🌶️" if r < 1700 else "Extra spicy 🌶️🌶️🌶️")
     title = f"{big}! {side} to play ♟️ #shorts #chess"
     if len(title) > 95:
         title = f"{big}! ♟️ #shorts #chess"
@@ -76,7 +78,7 @@ def captions(p):
     yt_desc = "\n".join([
         hook,
         "",
-        f"{side} to play. Puzzle rating {p['rating']}. Pause the video before the solution!",
+        f"{side} to play. Level: {spice}. Pause the video before the solution!",
         f"{key_idea} Did you get it? Tell me in the comments.",
         "",
         "Play 10 puzzles like this every day on the Think Like Me Daily Challenge.",
@@ -94,7 +96,7 @@ def captions(p):
     ig_caption = "\n".join([
         hook,
         "",
-        f"{side} to play · rating {p['rating']}",
+        f"{side} to play · {spice}",
         f"{key_idea}",
         "Comment your answer before you watch the end! 👇",
         "",
