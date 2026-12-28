@@ -1,28 +1,78 @@
 name: Daily winner email
 
-# Runs just after the challenge closes (8 PM Toronto) and emails Aarush the
-# winner, the player count, and a warning if tomorrow's puzzles are missing.
-# GitHub may start scheduled runs a few minutes late; that's fine here.
+# After the challenge closes (8 PM Toronto): email you the winner, the player
+# count, and a warning if tomorrow's puzzles are missing.
+#
+# GitHub's free scheduler can start jobs hours late, so this tries four times
+# (about 8:30, 9:30, 10:30 and 11:30 PM Toronto in winter). Before 8 PM it
+# reports YESTERDAY's challenge, so a very late start still reports the right
+# day. Only the first try sends; the others see it was already sent.
+# Run it by hand: Actions → Daily winner email → Run workflow (optional date).
 
 on:
   schedule:
-    - cron: "23 1 * * *"   # 8:23 PM Toronto in winter, 9:23 PM in summer
+    - cron: "33 1 * * *"
+    - cron: "33 2 * * *"
+    - cron: "33 3 * * *"
+    - cron: "33 4 * * *"
   workflow_dispatch:
+    inputs:
+      day:
+        description: "Challenge day to report (YYYY-MM-DD). Empty = the latest closed one."
+        required: false
+
+concurrency: daily-winner
 
 jobs:
   winner:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Which challenge day?
+        id: when
+        run: |
+          DAY="${{ github.event.inputs.day }}"
+          if [ -z "$DAY" ]; then
+            if [ "$(TZ=America/Toronto date +%-H)" -ge 20 ]; then
+              DAY=$(TZ=America/Toronto date +%F)
+            else
+              DAY=$(TZ=America/Toronto date -d yesterday +%F)
+            fi
+          fi
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          echo "Reporting the challenge of $DAY"
+
+      - name: Already sent?
+        if: github.event_name == 'schedule'
+        id: sent
+        uses: actions/cache/restore@v4
+        with:
+          path: .sent-marker
+          key: winner-sent-${{ steps.when.outputs.day }}
+          lookup-only: true
+
       - uses: actions/checkout@v4
+        if: steps.sent.outputs.cache-hit != 'true'
       - uses: actions/setup-python@v5
+        if: steps.sent.outputs.cache-hit != 'true'
         with:
           python-version: "3.12"
       - name: Find and email the winner
+        if: steps.sent.outputs.cache-hit != 'true'
         env:
+          DAY: ${{ steps.when.outputs.day }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
-        run: python tools/daily_winner.py
+        run: |
+          python tools/daily_winner.py
+          mkdir -p .sent-marker && date > .sent-marker/sent
+
+      - name: Remember that it was sent
+        if: steps.sent.outputs.cache-hit != 'true' && github.event_name == 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .sent-marker
+          key: winner-sent-${{ steps.when.outputs.day }}

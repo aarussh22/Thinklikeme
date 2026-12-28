@@ -1,15 +1,25 @@
 name: Daily Short email
 
-# Around 7 PM Toronto time every day: make today's Short and email it to you
-# with the YouTube title/description and Instagram caption, ready to post at 8 PM.
-# It runs at two UTC times; the script only sends at 7 PM Toronto, so it stays
-# right through daylight saving time changes.
+# Every evening: make today's Short and email it to you with the YouTube
+# title/description and Instagram caption, ready to post at 8 PM Eastern.
+#
+# GitHub's free scheduler can start jobs hours late, so this tries four times
+# (about 6, 7, 8 and 9 PM Toronto). The first try that runs between 6 PM and
+# midnight sends the email; the others see it was already sent and stop.
+# Run it by hand any time: Actions → Daily Short email → Run workflow
+# (leave "day" empty for today, or type a date like 2026-12-27).
 
 on:
   schedule:
-    - cron: "7 23 * * *"
-    - cron: "7 0 * * *"
+    - cron: "13 23 * * *"
+    - cron: "13 0 * * *"
+    - cron: "13 1 * * *"
+    - cron: "13 2 * * *"
   workflow_dispatch:
+    inputs:
+      day:
+        description: "Day to make (YYYY-MM-DD). Empty = today."
+        required: false
 
 concurrency: daily-short
 
@@ -18,18 +28,48 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Which day, and is it time?
+        id: when
+        run: |
+          H=$(TZ=America/Toronto date +%-H)
+          DAY="${{ github.event.inputs.day }}"
+          [ -z "$DAY" ] && DAY=$(TZ=America/Toronto date +%F)
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$H" -lt 18 ] || [ "$H" -gt 23 ]; }; then
+            echo "Toronto hour is $H: outside 6 PM–midnight, skipping."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Already sent today?
+        if: steps.when.outputs.go == 'yes' && github.event_name == 'schedule'
+        id: sent
+        uses: actions/cache/restore@v4
+        with:
+          path: .sent-marker
+          key: short-sent-${{ steps.when.outputs.day }}
+          lookup-only: true
+
       - uses: actions/checkout@v4
+        if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
+
       - uses: actions/setup-python@v5
+        if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
         with:
           python-version: "3.12"
+
       - name: Install tools
+        if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg libcairo2
           pip install -q chess cairosvg pillow
-      - name: Make and email today's Short
+
+      - name: Make and email the Short
+        if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
         env:
-          ONLY_AT_HOUR: ${{ github.event_name == 'schedule' && '19' || '' }}
+          DAY: ${{ steps.when.outputs.day }}
           SITE_URL: ${{ vars.SITE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -39,4 +79,13 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python tools/daily_short.py
+        run: |
+          python tools/daily_short.py
+          mkdir -p .sent-marker && date > .sent-marker/sent
+
+      - name: Remember that it was sent
+        if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true' && github.event_name == 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .sent-marker
+          key: short-sent-${{ steps.when.outputs.day }}
