@@ -20,8 +20,15 @@ on:
       day:
         description: "Day to make (YYYY-MM-DD). Empty = today."
         required: false
+      send_email:
+        description: "Email it to you? (yes/no)"
+        required: false
+        default: "yes"
 
 concurrency: daily-short
+
+permissions:
+  contents: write
 
 jobs:
   short:
@@ -87,6 +94,7 @@ jobs:
         if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
         env:
           DAY: ${{ steps.when.outputs.day }}
+          SEND_EMAIL: ${{ github.event.inputs.send_email || 'yes' }}
           SITE_URL: ${{ vars.SITE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -100,13 +108,16 @@ jobs:
           python tools/daily_short.py
           mkdir -p .sent-marker && date > .sent-marker/sent
 
-      - name: Keep a copy (manual runs only, so answers never leak early)
+      - name: Keep a copy as a private draft release (manual runs only)
         if: steps.when.outputs.go == 'yes' && github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: short-${{ steps.when.outputs.day }}
-          path: shorts/daily/
-          retention-days: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.when.outputs.day }}
+        run: |
+          TAG="short-$DAY"
+          gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" --draft --title "Short $DAY (private draft)" \
+            --notes "Made by hand. Drafts are only visible to you." shorts/daily/*
 
       - name: Remember that it was sent
         if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true' && github.event_name == 'schedule'

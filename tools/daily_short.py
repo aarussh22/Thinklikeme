@@ -70,6 +70,9 @@ HOW TO POST FROM YOUR PHONE
 4. Optional: add a trending sound in each app, keeping its volume low.
 
 {post_text(p, seconds)}"""
+    if os.environ.get("SEND_EMAIL", "yes") == "no":
+        print("Email skipped (send_email = no).")
+        return
     send(f"Today's Short ({day}): {c['headline'][1]}. Post at 8 PM", body, [mp4, txt])
 
 
