@@ -44,6 +44,21 @@ jobs:
           sudo apt-get install -y -q ffmpeg libcairo2
           pip install -q chess cairosvg pillow zstandard
 
+      - name: Voice (free Piper AI voice)
+        uses: actions/cache@v4
+        with:
+          path: ~/.piper
+          key: piper-en_US-ryan-high
+
+      - name: Get the voice
+        run: |
+          pip install -q piper-tts
+          mkdir -p ~/.piper && cd ~/.piper
+          B=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high
+          [ -s en_US-ryan-high.onnx ] || curl -sSLf -o en_US-ryan-high.onnx $B/en_US-ryan-high.onnx || true
+          [ -s en_US-ryan-high.onnx.json ] || curl -sSLf -o en_US-ryan-high.onnx.json $B/en_US-ryan-high.onnx.json || true
+          [ -s en_US-ryan-high.onnx ] && echo "PIPER_MODEL=$HOME/.piper/en_US-ryan-high.onnx" >> "$GITHUB_ENV" || echo "No voice today; video will have text only."
+
       - name: Work out dates
         id: dates
         run: |

@@ -1,0 +1,45 @@
+name: Record website tour
+
+# Films a short phone-size tour of the website (homepage scroll, the Puzzle of
+# the Day being solved, Daily Challenge, Puzzle Rush) for the "New here?" part
+# of every Short, and saves it as assets/promo/site_tour.mp4.
+# Runs on the 1st of each month so the tour stays up to date, or by hand.
+
+on:
+  schedule:
+    - cron: "17 15 1 * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/record_tour.py
+      - .github/workflows/tour.yml
+
+permissions:
+  contents: write
+
+concurrency: tour
+
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+      - name: Record
+        run: python tools/record_tour.py --site "${{ vars.SITE_URL || 'https://thinklikemechess.github.io' }}" --out assets/promo/site_tour.mp4
+      - name: Save it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add assets/promo/site_tour.mp4
+          git diff --cached --quiet && exit 0
+          git commit -m "Update website tour for Shorts"
+          git push

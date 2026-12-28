@@ -30,11 +30,23 @@ sys.path.insert(0, os.path.dirname(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "assets", "fonts", "Montserrat.ttf")
 from captions import SITE_SHORT as SITE, headline, post_text  # noqa: E402
+import voice  # noqa: E402
+
+LOGO = os.path.join(ROOT, "assets", "promo", "logo.png")
+TOUR = os.path.join(ROOT, "assets", "promo", "site_tour.mp4")
+SPOKEN_SITE = "think like me chess dot github dot io"
+LINES = {
+    "intro": "This is today's puzzle for the Daily Puzzle Challenge.",
+    "promo": f"Before the solution: if you're new, visit our website, {SPOKEN_SITE}, "
+             "where you can play daily challenges and win prizes.",
+    "outro": "Follow to improve your chess with us!",
+}
 
 W, H, FPS = 1080, 1920, 30
 BOARD = 920
 BX, BY = (W - BOARD) // 2, 420
 SQ = BOARD // 8
+PH_W, PH_H = 640, 1138   # phone screen in the promo (9:16)
 
 CREAM = (255, 234, 201)
 WHITE = (255, 255, 255)
@@ -159,7 +171,10 @@ def make_audio(events, seconds, path):
         "whoosh": [(rnd.random() * 2 - 1) * 0.12 * math.sin(math.pi * i / int(0.35 * RATE)) for i in range(int(0.35 * RATE))],
     }
     for t, kind in events:
-        add(t, sounds[kind])
+        if kind.endswith(".wav"):
+            add(t, [v * 0.95 for v in voice.read_wav(kind, RATE)])
+        else:
+            add(t, sounds[kind])
     peak = max(1e-9, max(abs(v) for v in buf))
     scale = min(1.0, 0.9 / peak) * 32767
     pcm = array.array("h", (int(v * scale) for v in buf))
@@ -197,6 +212,7 @@ class Short:
         self.f_small = font(40, "SemiBold")
         self._last_path = None
         self._last_key = None
+        self.logo = Image.open(LOGO).convert("RGBA") if os.path.exists(LOGO) else None
 
     @property
     def t(self):
@@ -270,8 +286,10 @@ class Short:
         moves = [chess.Move.from_uci(u) for u in p["moves"]]
         san = p["san"]
 
+        # 0. Intro: logo + "today's puzzle"
+        self.intro()
         # 1. Position before the opponent's move
-        self.hold(1.0)
+        self.hold(0.8)
         # 2. Opponent's move
         opp = "Black" if self.player_white else "White"
         cap = f"{opp} played {san[0]}"
@@ -281,6 +299,8 @@ class Short:
         for c in (5, 4, 3, 2, 1):
             self.events.append((self.t, "tick"))
             self.hold(1.0, count=c)
+        # 3b. New here? Website tour
+        self.promo()
         # 4. Solution
         self.events.append((self.t, "whoosh"))
         self.hold(0.7, caption="Solution", cap_color=CREAM)
@@ -300,9 +320,9 @@ class Short:
         # 5. Result
         mate = self.board.is_checkmate()
         self.events.append((self.t, "chime"))
-        self.hold(2.0, caption="CHECKMATE!" if mate else "Winning!", cap_color=GREEN)
-        # 6. End card
-        self.emit(self.compose(self.cur_board(), overlay=self.end_card), 3.5)
+        self.hold(1.8, caption="CHECKMATE!" if mate else "Winning!", cap_color=GREEN)
+        # 6. Outro: follow
+        self.outro()
 
         wav = os.path.join(self.tmp, "audio.wav")
         make_audio(self.events, self.t, wav)
@@ -311,6 +331,129 @@ class Short:
             "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", out_mp4], check=True)
         return self.t
+
+    # ---------- intro / promo / outro ----------
+
+    def say(self, key):
+        """Queue a voice line now; returns its length in seconds (0 if no voice)."""
+        path = os.path.join(self.tmp, f"voice_{key}.wav")
+        secs = voice.speak(LINES[key], path)
+        if secs:
+            self.events.append((self.t + 0.15, path))
+            return secs + 0.15
+        return 0
+
+    def logo_layer(self, k, spin, size=430):
+        """Logo popping in (k: 0..1) with a ring spinning around it."""
+        S = size + 120
+        layer = Image.new("RGBA", (S * 2, S * 2), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        pop = 1 + 0.12 * math.sin(math.pi * min(1, k)) if k < 1 else 1
+        scale = (1 - (1 - min(1, k)) ** 3) * pop
+        ring_a = int(255 * min(1, k * 1.5))
+        a0 = spin * 360
+        box = [24, 24, S * 2 - 24, S * 2 - 24]
+        d.arc(box, a0, a0 + 250, fill=CREAM + (ring_a,), width=14)
+        d.arc(box, a0 + 280, a0 + 330, fill=CREAM + (ring_a,), width=14)
+        layer = layer.resize((S, S), Image.LANCZOS)
+        if self.logo is not None and scale > 0.02:
+            n = max(2, int(size * scale))
+            lg = self.logo.resize((n, n), Image.LANCZOS)
+            layer.alpha_composite(lg, ((S - n) // 2, (S - n) // 2))
+        return layer
+
+    def logo_scene(self, seconds, lines, y_logo=330, start_k=0.0):
+        n = max(1, round(seconds * FPS))
+        for i in range(n):
+            t = i / FPS
+            img = self.bg.copy().convert("RGBA")
+            lay = self.logo_layer(start_k + t / 0.6, t / 3.0)
+            img.alpha_composite(lay, ((W - lay.width) // 2, y_logo))
+            d = ImageDraw.Draw(img)
+            y = y_logo + lay.height + 70
+            for j, (txt, fnt, col) in enumerate(lines):
+                fade = max(0.0, min(1.0, (t - 0.25 - 0.18 * j) / 0.35))
+                if fade <= 0:
+                    y += fnt.size + 34
+                    continue
+                c = tuple(int(v * fade) for v in col)
+                center_text(d, y + int(30 * (1 - fade)), txt, fnt, c)
+                y += fnt.size + 34
+            self.emit(img, frames=1)
+
+    def intro(self):
+        self.events.append((self.t, "whoosh"))
+        secs = self.say("intro")
+        self.logo_scene(max(2.6, secs + 0.3), [
+            ("TODAY'S PUZZLE", font(110, "Black"), WHITE),
+            ("Daily Puzzle Challenge", font(64, "Bold"), CREAM),
+            (f"{self.big} · rating {self.p['rating']}", font(48, "SemiBold"), GREY),
+        ])
+
+    def tour_frames(self, n):
+        """n frames of the website tour (sped up to fit), or [] if missing."""
+        if not os.path.exists(TOUR):
+            return []
+        out = os.path.join(self.tmp, "tour")
+        os.makedirs(out, exist_ok=True)
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                                    "csv=p=0", TOUR], capture_output=True, text=True).stdout.strip() or 0)
+        if dur <= 0:
+            return []
+        fps = n / dur
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", TOUR, "-vf",
+                        f"fps={fps:.5f},scale={PH_W}:{PH_H}", "-frames:v", str(n),
+                        os.path.join(out, "%04d.jpg")], check=True)
+        return sorted(os.path.join(out, f) for f in os.listdir(out))
+
+    def promo(self):
+        self.events.append((self.t, "whoosh"))
+        secs = self.say("promo")
+        seconds = max(6.0, secs + 0.4)
+        n = round(seconds * FPS)
+        frames = self.tour_frames(n)
+        base = self.bg.copy().convert("RGBA")
+        d = ImageDraw.Draw(base)
+        center_text(d, 95, "New here?", font(96, "Black"), WHITE)
+        center_text(d, 215, "Play the Daily Challenge & win prizes", font(46, "SemiBold"), CREAM)
+        # phone frame
+        px, py = (W - PH_W) // 2, 310
+        sh = Image.new("RGBA", (PH_W + 120, PH_H + 120), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([60, 70, PH_W + 60, PH_H + 70], radius=60, fill=(0, 0, 0, 190))
+        sh = sh.filter(ImageFilter.GaussianBlur(26))
+        base.alpha_composite(sh, (px - 60, py - 60))
+        ImageDraw.Draw(base).rounded_rectangle([px - 18, py - 18, px + PH_W + 18, py + PH_H + 18], radius=58,
+                                               fill=(18, 18, 18), outline=(70, 70, 70), width=3)
+        mask = Image.new("L", (PH_W, PH_H), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, PH_W - 1, PH_H - 1], radius=42, fill=255)
+        # url pill
+        d = ImageDraw.Draw(base)
+        f_url = font(50, "ExtraBold")
+        tw = d.textlength(SITE, font=f_url)
+        y_pill = py + PH_H + 60
+        d.rounded_rectangle([(W - tw) / 2 - 40, y_pill, (W + tw) / 2 + 40, y_pill + 96], radius=48, fill=CREAM)
+        center_text(d, y_pill + 18, SITE, f_url, (20, 20, 20))
+        center_text(d, y_pill + 130, "link in bio", font(44, "SemiBold"), GREY)
+        if not frames:   # no recording yet: show the board blurred behind a card
+            still = self.compose(self.cur_board()).convert("RGBA").resize((PH_W, PH_H)).filter(ImageFilter.GaussianBlur(6))
+        for i in range(n):
+            img = base.copy()
+            if frames:
+                shot = Image.open(frames[min(i, len(frames) - 1)]).convert("RGBA")
+            else:
+                shot = still
+            img.paste(shot, (px, py), mask)
+            self.emit(img, frames=1)
+
+    def outro(self):
+        secs = self.say("outro")
+        self.events.append((self.t, "chime"))
+        self.logo_scene(max(3.0, secs + 0.8), [
+            ("Follow", font(120, "Black"), WHITE),
+            ("to improve your chess", font(64, "Bold"), CREAM),
+            ("with us", font(64, "Bold"), CREAM),
+            ("New puzzle every day · " + SITE, font(38, "SemiBold"), GREY),
+        ], y_logo=300)
 
     def end_card(self, img):
         dark = Image.new("RGBA", (W, H), (0, 0, 0, 205))
