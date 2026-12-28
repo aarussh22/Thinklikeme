@@ -66,6 +66,23 @@ jobs:
           sudo apt-get install -y -q ffmpeg libcairo2
           pip install -q chess cairosvg pillow
 
+      - name: Voice (free Piper AI voice)
+        if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.piper
+          key: piper-en_US-ryan-high
+
+      - name: Get the voice
+        if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
+        run: |
+          pip install -q piper-tts
+          mkdir -p ~/.piper && cd ~/.piper
+          B=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high
+          [ -s en_US-ryan-high.onnx ] || curl -sSLf -o en_US-ryan-high.onnx $B/en_US-ryan-high.onnx || true
+          [ -s en_US-ryan-high.onnx.json ] || curl -sSLf -o en_US-ryan-high.onnx.json $B/en_US-ryan-high.onnx.json || true
+          [ -s en_US-ryan-high.onnx ] && echo "PIPER_MODEL=$HOME/.piper/en_US-ryan-high.onnx" >> "$GITHUB_ENV" || echo "No voice today; video will have text only."
+
       - name: Make and email the Short
         if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true'
         env:
@@ -82,6 +99,14 @@ jobs:
         run: |
           python tools/daily_short.py
           mkdir -p .sent-marker && date > .sent-marker/sent
+
+      - name: Keep a copy (manual runs only, so answers never leak early)
+        if: steps.when.outputs.go == 'yes' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ steps.when.outputs.day }}
+          path: shorts/daily/
+          retention-days: 3
 
       - name: Remember that it was sent
         if: steps.when.outputs.go == 'yes' && steps.sent.outputs.cache-hit != 'true' && github.event_name == 'schedule'

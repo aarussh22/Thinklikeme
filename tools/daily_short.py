@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(__file__))
 from build_week import choose_short, short_entry  # noqa: E402
 from captions import captions, post_text  # noqa: E402
-from make_short import Short  # noqa: E402
+from make_short import ROOT, Short  # noqa: E402
 from notify import send  # noqa: E402
 
 TZ = ZoneInfo("America/Toronto")
@@ -41,7 +41,8 @@ def main():
         return
 
     p = short_entry(choose_short(rows))
-    out = tempfile.mkdtemp()
+    out = os.path.join(ROOT, "shorts", "daily")
+    os.makedirs(out, exist_ok=True)
     mp4 = os.path.join(out, f"ThinkLikeMe_{day}.mp4")
     frames = tempfile.mkdtemp()
     seconds = Short(p, frames).render(mp4)
