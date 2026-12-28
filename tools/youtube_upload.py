@@ -1,4 +1,6 @@
-"""Upload a Short to YouTube as PRIVATE so Aarush can check it and make it public.
+"""Upload a Short to YouTube, scheduled to go public at 8:05 PM Toronto time
+(after the Daily Challenge closes). Until then it is private, so Aarush can
+check it in YouTube Studio and change or cancel it.
 
 Only switch this on after Google has approved your API project (the
 "YouTube API compliance audit"). Before that, API uploads stay locked to
@@ -23,12 +25,23 @@ def access_token():
         return json.loads(r.read())["access_token"]
 
 
-def upload(path, title, description, tags=("chess", "chess puzzle", "shorts")):
+def publish_time(day):
+    """8:05 PM Toronto on `day` (YYYY-MM-DD) as UTC, or None if that's already past."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    when = datetime.fromisoformat(f"{day}T20:05:00").replace(tzinfo=ZoneInfo("America/Toronto"))
+    if when <= datetime.now(timezone.utc):
+        return None
+    return when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def upload(path, title, description, day=None, tags=("chess", "chess puzzle", "chess puzzles", "shorts", "think like me")):
     token = access_token()
+    at = publish_time(day) if day else None
     size = os.path.getsize(path)
     meta = {
         "snippet": {"title": title[:100], "description": description[:4900], "tags": list(tags), "categoryId": "27"},
-        "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False},
+        "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False, **({"publishAt": at} if at else {})},
     }
     start = urllib.request.Request(
         "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
@@ -41,4 +54,4 @@ def upload(path, title, description, tags=("chess", "chess puzzle", "shorts")):
         put = urllib.request.Request(location, data=fh.read(), method="PUT",
                                      headers={"Content-Type": "video/mp4", "Content-Length": str(size)})
     with urllib.request.urlopen(put, timeout=300) as r:
-        return json.loads(r.read())["id"]
+        return json.loads(r.read())["id"], at
