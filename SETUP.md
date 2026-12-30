@@ -115,9 +115,9 @@ The evening email gives the winner's name and email. Reply with a coupon:
 - Stripe → *Products → Coupons* → 50% off, *once*, then send the promotion code. If you use Calendly, a Calendly discount code works too.
 - Until the membership exists, a 50%-off trial or single lesson works just as well as the prize.
 
-## 10. YouTube: daily Shorts uploaded and scheduled for you (free)
+## 10. YouTube: daily Shorts left in your drafts (free)
 
-Once this is set up, the robot uploads each Short at about 6 to 9 PM with the title and description filled in, **scheduled to go public at 8:05 PM Toronto**. You get the usual email with a YouTube Studio link: check it, and do nothing if it's fine. To stop one, set it to Private.
+Once this is set up, the robot uploads each Short at about 6 to 9 PM as a **private draft** in YouTube Studio, with the title and description filled in. After 8 PM, open it from the email link, check it, set it to **Public** and save.
 
 YouTube only allows public uploads from an app after a free Google review (the "API compliance audit"). Before approval, uploads get **locked private forever**, so don't add the secrets until you're approved.
 
