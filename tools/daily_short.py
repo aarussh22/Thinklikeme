@@ -53,15 +53,12 @@ def main():
     c = captions(p)
     yt_note = ""
     if os.environ.get("YOUTUBE_REFRESH_TOKEN") and os.environ.get("YOUTUBE_UPLOAD", "yes") != "no":
-        from youtube_upload import publish_time, upload
+        from youtube_upload import upload
         try:
-            if not publish_time(day):
-                raise RuntimeError("8 PM has already passed for this day, so it was not uploaded")
-            vid, _ = upload(mp4, c["title"], c["youtube"], day=day)
-            yt_note = (f"\nIT'S ALREADY ON YOUTUBE, scheduled to go public at 8:05 PM tonight:\n"
+            vid, _ = upload(mp4, c["title"], c["youtube"])   # no day = stays a private draft
+            yt_note = (f"\nIT'S IN YOUR YOUTUBE DRAFTS (private), title and description filled in:\n"
                        f"https://studio.youtube.com/video/{vid}/edit\n"
-                       "Open that link to check it. Nothing to do if it looks good. To stop it, set it to Private.\n"
-                       "Then add the pinned comment below from the YouTube app.\n")
+                       "After 8 PM: open it, check it, set Visibility to Public and save. Then pin the comment below.\n")
         except Exception as e:  # keep the email going even if YouTube fails
             yt_note = f"\n(YouTube upload failed: {e}. Post it from your phone instead.)\n"
 
